@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MCU Identity — Hint Showdown</title>
+  <title>MCU Identity — Live Room Showdown</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
       --bg: #0b0f17;
@@ -32,11 +33,13 @@
 
     .wrap {
       width: 100%;
-      max-width: 720px;
+      max-width: 760px;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
+
+    .hidden { display: none !important; }
 
     header {
       display: flex;
@@ -58,9 +61,82 @@
       text-transform: uppercase;
     }
 
-    .sub {
-      font-size: 0.8rem;
+    .sub { font-size: 0.82rem; color: var(--muted); }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
       color: var(--muted);
+    }
+
+    input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 15px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.06s, opacity 0.15s;
+    }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary { background: var(--accent); color: #0b0f17; }
+    .btn-secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-success { background: var(--ok); color: #07130b; }
+    .btn-info { background: var(--accent-2); color: #06131c; }
+
+    .room-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 0.25em;
+      color: var(--accent);
+      background: var(--bg);
+      border: 2px dashed var(--accent);
+      border-radius: 12px;
+      padding: 10px 18px;
+      text-align: center;
     }
 
     .scoreboard {
@@ -78,16 +154,14 @@
       padding: 10px 12px;
       border-radius: 10px;
       background: var(--panel-2);
-      border: 2px solid transparent;
-      transition: border-color 0.15s, transform 0.15s;
+      border: 2px solid var(--border);
     }
-    .player.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.25);
-    }
-    .player.p2 { text-align: right; }
+    .player.opp { text-align: right; }
+    .player.locked { border-color: var(--ok); }
     .player-name { font-weight: 800; font-size: 0.95rem; }
     .player-pts { font-size: 1.5rem; font-weight: 900; color: var(--accent); }
+    .player-meta { font-size: 0.76rem; color: var(--muted); }
+
     .round-badge {
       text-align: center;
       font-size: 0.8rem;
@@ -95,16 +169,6 @@
       color: var(--accent-2);
       text-transform: uppercase;
       letter-spacing: 0.06em;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
     }
 
     .meta-row {
@@ -126,6 +190,17 @@
       font-size: 0.78rem;
     }
     .pill.gold { border-color: var(--accent); color: var(--accent); }
+    .pill.ok { border-color: var(--ok); color: var(--ok); }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--bad);
+      margin-right: 6px;
+    }
+    .dot.on { background: var(--ok); }
 
     .hints {
       display: flex;
@@ -155,34 +230,7 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-
-    input, select {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 13px;
-      font-size: 0.95rem;
-      outline: none;
-    }
-    input:focus, select:focus { border-color: var(--accent); }
-    input.guess-input { flex: 1; min-width: 200px; }
-
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 11px 15px;
-      font-size: 0.9rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.06s, opacity 0.15s;
-    }
-    button:active { transform: translateY(1px); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .btn-primary { background: var(--accent); color: #0b0f17; }
-    .btn-secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-success { background: var(--ok); color: #07130b; }
+    .guess-input { flex: 1; min-width: 200px; }
 
     .status {
       min-height: 22px;
@@ -192,107 +240,139 @@
     .status.ok { color: var(--ok); }
     .status.bad { color: var(--bad); }
 
+    .reveal-box {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid var(--ok);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
     .log {
       font-size: 0.84rem;
       color: var(--muted);
       border-top: 1px solid var(--border);
       padding-top: 10px;
-      max-height: 160px;
+      max-height: 165px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 5px;
     }
 
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: space-between;
-    }
-
-    .reveal-box {
-      background: rgba(34, 197, 94, 0.1);
-      border: 1px solid var(--ok);
-      border-radius: 12px;
-      padding: 14px;
-      display: none;
-    }
-    .reveal-box.show { display: block; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row > * { flex: 1; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
       <div>
-        <h1>MCU Identity</h1>
-        <div class="sub">Avengers &amp; MCU Solo Movies • Fewer hints = point</div>
+        <h1>MCU Identity Live</h1>
+        <div class="sub">Simultaneous 2-Player Room • Fewer hints = point</div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <select id="modeSelect" title="Game Mode">
-          <option value="2p">2 Players (Pass &amp; Play)</option>
-          <option value="solo">Solo (Beat Par)</option>
-        </select>
-        <button class="btn-secondary" id="resetMatchBtn">New Match</button>
+      <div class="row" style="flex:0 0 auto;">
+        <button class="btn-secondary hidden" id="leaveBtn">Leave Room</button>
       </div>
     </header>
 
-    <section class="scoreboard">
-      <div class="player active" id="p1Card">
-        <div class="player-name" id="p1Label">Player 1</div>
-        <div class="player-pts" id="p1Score">0</div>
+    <!-- HOME VIEW -->
+    <section class="card" id="homeView">
+      <div>
+        <label for="nameInput">Your Display Name</label>
+        <input id="nameInput" type="text" maxlength="18" placeholder="e.g. Dawood" style="margin-top:6px;" />
       </div>
-      <div class="round-badge">
-        <div>Round <span id="roundNum">1</span></div>
-        <div class="sub" id="targetInfo">First to 5</div>
+
+      <div class="home-grid">
+        <div class="box">
+          <div style="font-weight:900;font-size:1.05rem;color:var(--accent);">Create a Room</div>
+          <div class="sub">Get a 4-letter code and invite link. Send it to your friend and start as soon as they join.</div>
+          <button class="btn-primary" id="createRoomBtn">Create Room</button>
+        </div>
+
+        <div class="box">
+          <div style="font-weight:900;font-size:1.05rem;color:var(--accent-2);">Join a Friend</div>
+          <div class="sub">Enter the 4-letter code (or open their invite link directly).</div>
+          <input id="codeInput" type="text" maxlength="4" placeholder="CODE" style="text-transform:uppercase;letter-spacing:0.2em;text-align:center;" />
+          <button class="btn-info" id="joinRoomBtn">Join Room</button>
+        </div>
       </div>
-      <div class="player p2" id="p2Card">
-        <div class="player-name" id="p2Label">Player 2</div>
-        <div class="player-pts" id="p2Score">0</div>
+
+      <div class="status bad" id="homeError"></div>
+    </section>
+
+    <!-- WAITING ROOM VIEW -->
+    <section class="card hidden" id="waitingView" style="text-align:center;align-items:center;">
+      <div class="sub" style="text-transform:uppercase;font-weight:800;letter-spacing:0.06em;">Share Room Code</div>
+      <div class="room-code" id="waitCode">----</div>
+      <div class="sub" id="waitStatus">Waiting for your friend to connect…</div>
+      <div class="row" style="width:100%;max-width:440px;">
+        <button class="btn-primary" id="copyLinkBtn">Copy Invite Link</button>
+        <button class="btn-secondary" id="copyCodeBtn">Copy Code</button>
       </div>
     </section>
 
-    <main class="card">
-      <div class="meta-row">
-        <div>
-          <span class="pill gold" id="turnPill">Player 1's Turn</span>
-          <span class="pill" id="hintCountPill">Hints: 1 / 5</span>
+    <!-- LIVE GAME VIEW -->
+    <section class="hidden" id="gameView" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="scoreboard">
+        <div class="player" id="myCard">
+          <div class="player-name"><span class="dot" id="myDot"></span><span id="myNameLabel">You</span></div>
+          <div class="player-pts" id="myScore">0</div>
+          <div class="player-meta" id="myMeta">Hint 1/5 • Ready</div>
         </div>
-        <div id="bestHintInfo">Best guess this round: none yet</div>
+
+        <div class="round-badge">
+          <div>Round <span id="roundNum">1</span></div>
+          <div class="sub">First to 5</div>
+          <div class="sub" id="syncTimer">Live</div>
+        </div>
+
+        <div class="player opp" id="oppCard">
+          <div class="player-name"><span id="oppNameLabel">Friend</span><span class="dot" id="oppDot" style="margin-left:6px;margin-right:0;"></span></div>
+          <div class="player-pts" id="oppScore">0</div>
+          <div class="player-meta" id="oppMeta">Hint 1/5 • Thinking</div>
+        </div>
       </div>
 
-      <div class="hints" id="hintsList"></div>
+      <main class="card">
+        <div class="meta-row">
+          <div>
+            <span class="pill gold" id="modePill">Simultaneous Mode</span>
+            <span class="pill" id="hintPill">Your Hints: 1 / 5</span>
+          </div>
+          <div id="oppStatusPill" class="pill">Friend: Thinking…</div>
+        </div>
 
-      <form class="guess-form" id="guessForm">
-        <input
-          class="guess-input"
-          id="guessInput"
-          list="characterList"
-          placeholder="Type character name (e.g. Iron Man, Thor)..."
-          autocomplete="off"
-          required
-        />
-        <datalist id="characterList"></datalist>
-        <button class="btn-primary" type="submit" id="guessBtn">Lock Guess</button>
-      </form>
+        <div class="hints" id="hintsList"></div>
 
-      <div class="status" id="statusMsg"></div>
+        <form class="guess-form" id="guessForm">
+          <input
+            class="guess-input"
+            id="guessInput"
+            list="characterList"
+            placeholder="Type your MCU character guess anytime…"
+            autocomplete="off"
+            required
+          />
+          <datalist id="characterList"></datalist>
+          <button class="btn-primary" type="submit" id="guessBtn">Submit Guess</button>
+        </form>
 
-      <div class="reveal-box" id="revealBox">
-        <div id="revealText" style="font-weight:800;margin-bottom:6px;"></div>
-        <div id="revealSummary" class="sub"></div>
-      </div>
+        <div class="status" id="statusMsg"></div>
 
-      <div class="controls">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <div class="reveal-box hidden" id="revealBox">
+          <div id="revealTitle" style="font-weight:900;font-size:1.05rem;margin-bottom:4px;"></div>
+          <div id="revealDetail" class="sub"></div>
+        </div>
+
+        <div class="row">
           <button class="btn-secondary" type="button" id="nextHintBtn">Reveal Next Hint</button>
-          <button class="btn-secondary" type="button" id="passBtn">Pass Turn</button>
+          <button class="btn-secondary" type="button" id="giveUpBtn">Skip Round</button>
+          <button class="btn-success hidden" type="button" id="nextRoundBtn">Next Round</button>
         </div>
-        <button class="btn-success" type="button" id="nextRoundBtn" disabled>Next Round</button>
-      </div>
 
-      <div class="log" id="roundLog"></div>
-    </main>
+        <div class="log" id="roundLog"></div>
+      </main>
+    </section>
   </div>
 
   <script>
@@ -351,7 +431,7 @@
         movie: "Black Widow / The Avengers",
         hints: [
           "She was trained from childhood in the Red Room.",
-          "She first appeared as a undercover lawyer in Iron Man 2.",
+          "She first appeared as an undercover lawyer in Iron Man 2.",
           "She shares a deep bond with Clint Barton in Budapest.",
           "She got her own solo prequel film set after Civil War.",
           "She sacrificed herself on Vormir for the Soul Stone."
@@ -455,7 +535,7 @@
       },
       {
         name: "Falcon",
-        aliases: ["sam wilson", "captain america"],
+        aliases: ["sam wilson"],
         movie: "Captain America: The Winter Soldier",
         hints: [
           "He worked in veterans' counseling before meeting Steve Rogers.",
@@ -661,40 +741,51 @@
 
     const TARGET_SCORE = 5;
     const MAX_HINTS = 5;
-
-    const state = {
-      mode: "2p",
-      round: 1,
-      scores: [0, 0],
-      currentPlayer: 0, // 0 or 1
-      character: null,
-      usedIds: new Set(),
-      hintsShown: 1,
-      attemptsByPlayer: [0, 0],
-      passedPlayers: new Set(),
-      bestGuess: null, // { player, hintsUsed }
-      roundOver: false
-    };
+    const PEER_PREFIX = "mcu-live-v1-";
 
     const $ = (id) => document.getElementById(id);
+
+    let peer = null;
+    let conn = null;
+
+    const state = {
+      view: "home", // home | waiting | game
+      role: null, // host | guest
+      code: "",
+      myName: "Player 1",
+      oppName: "Friend",
+      connected: false,
+      round: 1,
+      charIndex: 0,
+      usedIndices: [],
+      myScore: 0,
+      oppScore: 0,
+      myHints: 1,
+      oppHints: 1,
+      myStatus: "Thinking…",
+      oppStatus: "Thinking…",
+      myCorrect: null, // null | { hintsUsed, elapsedMs }
+      oppCorrect: null,
+      mySkipped: false,
+      oppSkipped: false,
+      roundStartedAt: 0,
+      roundOver: false,
+      matchOver: false
+    };
 
     function normalize(str) {
       return str.toLowerCase().replace(/[^a-z0-9]/g, "").trim();
     }
 
-    function populateDatalist() {
-      const dl = $("characterList");
-      dl.innerHTML = CHARACTERS
-        .map(c => `<option value="${c.name}"></option>`)
-        .join("");
+    function randomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+      let out = "";
+      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
     }
 
-    function pickCharacter() {
-      if (state.usedIds.size >= CHARACTERS.length) state.usedIds.clear();
-      const available = CHARACTERS.filter((_, i) => !state.usedIds.has(i));
-      const chosen = available[Math.floor(Math.random() * available.length)];
-      state.usedIds.add(CHARACTERS.indexOf(chosen));
-      return chosen;
+    function send(payload) {
+      if (conn && conn.open) conn.send(payload);
     }
 
     function addLog(text) {
@@ -703,215 +794,398 @@
       $("roundLog").prepend(div);
     }
 
-    function startRound(startingPlayer = 0) {
-      state.character = pickCharacter();
-      state.hintsShown = 1;
-      state.attemptsByPlayer = [0, 0];
-      state.passedPlayers = new Set();
-      state.bestGuess = null;
-      state.roundOver = false;
-      state.currentPlayer = startingPlayer;
+    function populateDatalist() {
+      $("characterList").innerHTML = CHARACTERS
+        .map((c) => `<option value="${c.name}"></option>`)
+        .join("");
+    }
 
-      $("revealBox").classList.remove("show");
-      $("statusMsg").textContent = "";
-      $("statusMsg").className = "status";
+    function pickNextCharIndex() {
+      if (state.usedIndices.length >= CHARACTERS.length) state.usedIndices = [];
+      const avail = CHARACTERS.map((_, i) => i).filter((i) => !state.usedIndices.includes(i));
+      const idx = avail[Math.floor(Math.random() * avail.length)];
+      state.usedIndices.push(idx);
+      return idx;
+    }
+
+    function showView(view) {
+      state.view = view;
+      $("homeView").classList.toggle("hidden", view !== "home");
+      $("waitingView").classList.toggle("hidden", view !== "waiting");
+      $("gameView").classList.toggle("hidden", view !== "game");
+      $("leaveBtn").classList.toggle("hidden", view === "home");
+    }
+
+    function startRoundSync(round, charIndex, startAt) {
+      state.round = round;
+      state.charIndex = charIndex;
+      state.roundStartedAt = startAt || Date.now();
+      state.myHints = 1;
+      state.oppHints = 1;
+      state.myStatus = "Thinking…";
+      state.oppStatus = "Thinking…";
+      state.myCorrect = null;
+      state.oppCorrect = null;
+      state.mySkipped = false;
+      state.oppSkipped = false;
+      state.roundOver = false;
+
       $("guessInput").value = "";
       $("guessInput").disabled = false;
       $("guessBtn").disabled = false;
       $("nextHintBtn").disabled = false;
-      $("passBtn").disabled = false;
-      $("nextRoundBtn").disabled = true;
+      $("giveUpBtn").disabled = false;
+      $("nextRoundBtn").classList.add("hidden");
+      $("revealBox").classList.add("hidden");
+      $("statusMsg").textContent = "";
+      $("statusMsg").className = "status";
 
-      addLog(`--- Round ${state.round} started (${state.character.movie}) ---`);
+      addLog(`--- Round ${round} live! Both players have Hint 1 ---`);
       render();
     }
 
-    function resetMatch() {
-      state.mode = $("modeSelect").value;
-      state.round = 1;
-      state.scores = [0, 0];
-      state.usedIds.clear();
-      $("roundLog").innerHTML = "";
-      startRound(0);
-    }
+    function evaluateSimultaneousRound() {
+      if (state.roundOver) return;
+      const bothDone = (state.myCorrect || state.mySkipped) && (state.oppCorrect || state.oppSkipped);
+      if (!bothDone) return;
 
-    function isMatchOver() {
-      return state.mode === "2p" && (state.scores[0] >= TARGET_SCORE || state.scores[1] >= TARGET_SCORE);
-    }
-
-    function finishRound(reasonText) {
       state.roundOver = true;
+      const c = CHARACTERS[state.charIndex];
+
+      let title = "Round Draw";
+      let detail = `Character was ${c.name} (${c.movie}). No point awarded.`;
+
+      if (state.myCorrect && !state.oppCorrect) {
+        state.myScore += 1;
+        title = `${state.myName} wins the point!`;
+        detail = `${c.name} (${c.movie}) — solved in ${state.myCorrect.hintsUsed} hint(s).`;
+      } else if (state.oppCorrect && !state.myCorrect) {
+        state.oppScore += 1;
+        title = `${state.oppName} wins the point!`;
+        detail = `${c.name} (${c.movie}) — solved in ${state.oppCorrect.hintsUsed} hint(s).`;
+      } else if (state.myCorrect && state.oppCorrect) {
+        if (state.myCorrect.hintsUsed < state.oppCorrect.hintsUsed) {
+          state.myScore += 1;
+          title = `${state.myName} wins with fewer hints!`;
+          detail = `${state.myCorrect.hintsUsed} hint(s) vs ${state.oppName}'s ${state.oppCorrect.hintsUsed} hint(s).`;
+        } else if (state.oppCorrect.hintsUsed < state.myCorrect.hintsUsed) {
+          state.oppScore += 1;
+          title = `${state.oppName} wins with fewer hints!`;
+          detail = `${state.oppCorrect.hintsUsed} hint(s) vs ${state.myName}'s ${state.myCorrect.hintsUsed} hint(s).`;
+        } else if (state.myCorrect.elapsedMs < state.oppCorrect.elapsedMs) {
+          state.myScore += 1;
+          title = `${state.myName} wins the tie-breaker!`;
+          detail = `Both used ${state.myCorrect.hintsUsed} hint(s); ${state.myName} answered faster.`;
+        } else if (state.oppCorrect.elapsedMs < state.myCorrect.elapsedMs) {
+          state.oppScore += 1;
+          title = `${state.oppName} wins the tie-breaker!`;
+          detail = `Both used ${state.oppCorrect.hintsUsed} hint(s); ${state.oppName} answered faster.`;
+        } else {
+          detail = `Exact tie on hints (${state.myCorrect.hintsUsed}) and speed!`;
+        }
+      }
+
+      state.matchOver = state.myScore >= TARGET_SCORE || state.oppScore >= TARGET_SCORE;
+
       $("guessInput").disabled = true;
       $("guessBtn").disabled = true;
       $("nextHintBtn").disabled = true;
-      $("passBtn").disabled = true;
-      $("nextRoundBtn").disabled = isMatchOver();
+      $("giveUpBtn").disabled = true;
+      $("revealTitle").textContent = state.matchOver
+        ? (state.myScore >= TARGET_SCORE ? `Match Winner: ${state.myName}!` : `Match Winner: ${state.oppName}!`)
+        : title;
+      $("revealDetail").textContent = detail;
+      $("revealBox").classList.remove("hidden");
 
-      const c = state.character;
-      $("revealText").textContent = `Character: ${c.name} (${c.movie})`;
-      $("revealSummary").textContent = reasonText;
-      $("revealBox").classList.add("show");
-      addLog(reasonText);
-
-      if (isMatchOver()) {
-        const winner = state.scores[0] >= TARGET_SCORE ? "Player 1" : "Player 2";
-        $("statusMsg").textContent = `Match Over! ${winner} wins ${state.scores[0]}–${state.scores[1]}!`;
-        $("statusMsg").className = "status ok";
+      if (state.role === "host") {
+        $("nextRoundBtn").classList.remove("hidden");
+        $("nextRoundBtn").textContent = state.matchOver ? "Rematch" : "Next Round";
       }
+
+      addLog(`${title} — ${detail}`);
       render();
     }
 
-    function switchTurn() {
-      if (state.mode === "solo") return;
-      const other = state.currentPlayer === 0 ? 1 : 0;
-      if (!state.passedPlayers.has(other)) {
-        state.currentPlayer = other;
+    function handleMessage(msg) {
+      switch (msg.type) {
+        case "hello":
+          state.oppName = msg.name || "Friend";
+          state.connected = true;
+          if (state.role === "host") {
+            send({ type: "welcome", name: state.myName });
+            const idx = pickNextCharIndex();
+            const startAt = Date.now();
+            showView("game");
+            startRoundSync(1, idx, startAt);
+            send({
+              type: "roundStart",
+              round: 1,
+              charIndex: idx,
+              startAt,
+              myScore: state.oppScore,
+              oppScore: state.myScore
+            });
+          } else {
+            render();
+          }
+          break;
+
+        case "welcome":
+          state.oppName = msg.name || "Host";
+          state.connected = true;
+          render();
+          break;
+
+        case "roomFull":
+          $("homeError").textContent = "That room already has 2 players.";
+          leaveRoom(false);
+          break;
+
+        case "roundStart":
+          showView("game");
+          state.myScore = msg.myScore ?? state.myScore;
+          state.oppScore = msg.oppScore ?? state.oppScore;
+          state.matchOver = false;
+          startRoundSync(msg.round, msg.charIndex, msg.startAt);
+          break;
+
+        case "hintUpdate":
+          state.oppHints = msg.hints;
+          state.oppStatus = `Hint ${msg.hints}/${MAX_HINTS}`;
+          render();
+          break;
+
+        case "guessLock":
+          if (msg.correct) {
+            state.oppCorrect = { hintsUsed: msg.hintsUsed, elapsedMs: msg.elapsedMs };
+            state.oppStatus = `Locked (${msg.hintsUsed} hints)`;
+            addLog(`${state.oppName} locked in a CORRECT guess at hint ${msg.hintsUsed}!`);
+          } else {
+            state.oppStatus = `Missed at hint ${msg.hintsUsed}`;
+            addLog(`${state.oppName} guessed wrong at hint ${msg.hintsUsed}.`);
+          }
+          evaluateSimultaneousRound();
+          render();
+          break;
+
+        case "skipRound":
+          state.oppSkipped = true;
+          state.oppStatus = "Skipped";
+          addLog(`${state.oppName} skipped the round.`);
+          evaluateSimultaneousRound();
+          render();
+          break;
       }
     }
 
-    function checkAllPassed() {
-      if (state.mode === "solo") {
-        return state.passedPlayers.has(0);
-      }
-      return state.passedPlayers.has(0) && state.passedPlayers.has(1);
+    function attachConn(c) {
+      conn = c;
+      conn.on("open", () => {
+        state.connected = true;
+        send({ type: "hello", name: state.myName });
+        render();
+      });
+      conn.on("data", handleMessage);
+      conn.on("close", () => {
+        state.connected = false;
+        state.oppStatus = "Disconnected";
+        render();
+      });
     }
 
-    function handleGuess(e) {
+    function createRoom() {
+      state.myName = ($("nameInput").value || "Host").trim();
+      state.role = "host";
+      state.code = randomCode();
+      state.myScore = 0;
+      state.oppScore = 0;
+      state.usedIndices = [];
+      state.connected = false;
+      $("homeError").textContent = "";
+      $("waitCode").textContent = state.code;
+      $("waitStatus").textContent = "Creating room…";
+      showView("waiting");
+
+      peer?.destroy();
+      peer = new Peer(PEER_PREFIX + state.code);
+      peer.on("open", () => {
+        $("waitStatus").textContent = "Waiting for your friend to join…";
+      });
+      peer.on("connection", (incoming) => {
+        if (conn && conn.open) {
+          incoming.on("open", () => incoming.send({ type: "roomFull" }));
+          return;
+        }
+        attachConn(incoming);
+      });
+      peer.on("error", (err) => {
+        $("homeError").textContent = "Could not create room: " + err.type;
+        showView("home");
+      });
+    }
+
+    function joinRoom(codeOverride) {
+      const code = (codeOverride || $("codeInput").value || "").trim().toUpperCase();
+      if (code.length !== 4) {
+        $("homeError").textContent = "Enter a 4-letter room code.";
+        return;
+      }
+      state.myName = ($("nameInput").value || "Guest").trim();
+      state.role = "guest";
+      state.code = code;
+      state.myScore = 0;
+      state.oppScore = 0;
+      state.connected = false;
+      $("homeError").textContent = "";
+      $("waitCode").textContent = code;
+      $("waitStatus").textContent = "Connecting to room…";
+      showView("waiting");
+
+      peer?.destroy();
+      peer = new Peer();
+      peer.on("open", () => {
+        const c = peer.connect(PEER_PREFIX + code, { reliable: true });
+        attachConn(c);
+      });
+      peer.on("error", (err) => {
+        $("homeError").textContent = err.type === "peer-unavailable"
+          ? "Room not found. Check the code."
+          : "Connection error: " + err.type;
+        showView("home");
+      });
+    }
+
+    function leaveRoom(goHome = true) {
+      conn?.close();
+      peer?.destroy();
+      conn = null;
+      peer = null;
+      state.connected = false;
+      if (goHome) showView("home");
+    }
+
+    function render() {
+      $("myDot").classList.toggle("on", true);
+      $("oppDot").classList.toggle("on", state.connected);
+      $("myNameLabel").textContent = state.myName;
+      $("oppNameLabel").textContent = state.oppName;
+      $("myScore").textContent = state.myScore;
+      $("oppScore").textContent = state.oppScore;
+      $("roundNum").textContent = state.round;
+
+      $("myCard").classList.toggle("locked", Boolean(state.myCorrect));
+      $("oppCard").classList.toggle("locked", Boolean(state.oppCorrect));
+
+      $("myMeta").textContent = `Hint ${state.myHints}/${MAX_HINTS} • ${state.myStatus}`;
+      $("oppMeta").textContent = `Hint ${state.oppHints}/${MAX_HINTS} • ${state.oppStatus}`;
+      $("hintPill").textContent = `Your Hints: ${state.myHints} / ${MAX_HINTS}`;
+      $("oppStatusPill").textContent = `${state.oppName}: ${state.oppStatus}`;
+      $("oppStatusPill").classList.toggle("ok", Boolean(state.oppCorrect));
+
+      const charObj = CHARACTERS[state.charIndex] || CHARACTERS[0];
+      $("hintsList").innerHTML = charObj.hints
+        .slice(0, state.myHints)
+        .map((h, i) => `<div class="hint-item"><span>Hint ${i + 1}</span>${h}</div>`)
+        .join("");
+
+      $("nextHintBtn").disabled = state.roundOver || Boolean(state.myCorrect) || state.myHints >= MAX_HINTS;
+    }
+
+    $("createRoomBtn").addEventListener("click", createRoom);
+    $("joinRoomBtn").addEventListener("click", () => joinRoom());
+    $("leaveBtn").addEventListener("click", () => leaveRoom(true));
+
+    $("copyLinkBtn").addEventListener("click", () => {
+      const url = `${location.origin}${location.pathname}?room=${state.code}`;
+      navigator.clipboard?.writeText(url);
+      $("waitStatus").textContent = "Invite link copied!";
+    });
+    $("copyCodeBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(state.code);
+      $("waitStatus").textContent = `Code ${state.code} copied!`;
+    });
+
+    $("nextHintBtn").addEventListener("click", () => {
+      if (state.roundOver || state.myCorrect || state.myHints >= MAX_HINTS) return;
+      state.myHints += 1;
+      state.myStatus = `Hint ${state.myHints}/${MAX_HINTS}`;
+      send({ type: "hintUpdate", hints: state.myHints });
+      render();
+    });
+
+    $("guessForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      if (state.roundOver) return;
+      if (state.roundOver || state.myCorrect) return;
 
       const raw = $("guessInput").value.trim();
       if (!raw) return;
 
-      const p = state.currentPlayer;
-      const pName = state.mode === "solo" ? "You" : `Player ${p + 1}`;
-      state.attemptsByPlayer[p] += 1;
+      const c = CHARACTERS[state.charIndex];
+      const valid = [c.name, ...(c.aliases || [])].map(normalize);
+      const ok = valid.includes(normalize(raw));
+      const elapsedMs = Date.now() - state.roundStartedAt;
 
-      const gNorm = normalize(raw);
-      const validNames = [state.character.name, ...(state.character.aliases || [])].map(normalize);
-      const isCorrect = validNames.includes(gNorm);
-
-      if (!isCorrect) {
-        $("statusMsg").textContent = `${pName} guessed "${raw}" — Not quite!`;
-        $("statusMsg").className = "status bad";
-        addLog(`${pName} guessed "${raw}" (wrong at hint ${state.hintsShown}).`);
-        $("guessInput").value = "";
-        switchTurn();
-        render();
-        return;
-      }
-
-      const hintsUsed = state.hintsShown;
-      addLog(`${pName} nailed ${state.character.name} using ${hintsUsed} hint(s)!`);
-
-      if (state.mode === "solo") {
-        const pts = Math.max(1, MAX_HINTS - hintsUsed + 1);
-        state.scores[0] += pts;
-        finishRound(`You earned +${pts} pts (fewer hints = higher bonus).`);
-        return;
-      }
-
-      // 2-Player rule: First person to guess correctly in FEWER hints gets the point
-      if (!state.bestGuess) {
-        state.bestGuess = { player: p, hintsUsed };
-        $("statusMsg").textContent = `${pName} got it in ${hintsUsed} hint(s)! Opponent gets a chance to beat ${hintsUsed} hint(s) or pass.`;
+      if (ok) {
+        state.myCorrect = { hintsUsed: state.myHints, elapsedMs };
+        state.myStatus = `Locked (${state.myHints} hints)`;
+        $("guessInput").disabled = true;
+        $("guessBtn").disabled = true;
+        $("nextHintBtn").disabled = true;
+        $("statusMsg").textContent = `Locked in ${c.name} at Hint ${state.myHints}! Waiting for ${state.oppName}…`;
         $("statusMsg").className = "status ok";
-        const other = p === 0 ? 1 : 0;
-        if (state.passedPlayers.has(other)) {
-          state.scores[p] += 1;
-          finishRound(`${pName} wins the point with ${hintsUsed} hint(s)!`);
-        } else {
-          state.currentPlayer = other;
-          render();
-        }
-        return;
-      }
-
-      if (hintsUsed < state.bestGuess.hintsUsed) {
-        state.scores[p] += 1;
-        finishRound(`${pName} beat the record with ${hintsUsed} hint(s) and wins the point!`);
-      } else if (hintsUsed === state.bestGuess.hintsUsed) {
-        finishRound(`Tie! Both players got it in ${hintsUsed} hint(s) — no point awarded.`);
+        send({ type: "guessLock", correct: true, hintsUsed: state.myHints, elapsedMs });
+        evaluateSimultaneousRound();
       } else {
-        const prevWinner = state.bestGuess.player;
-        state.scores[prevWinner] += 1;
-        finishRound(`Player ${prevWinner + 1} wins with ${state.bestGuess.hintsUsed} hint(s) (vs ${hintsUsed}).`);
+        state.myStatus = `Missed at Hint ${state.myHints}`;
+        $("statusMsg").textContent = `"${raw}" isn't it — keep going or reveal another hint.`;
+        $("statusMsg").className = "status bad";
+        $("guessInput").value = "";
+        send({ type: "guessLock", correct: false, hintsUsed: state.myHints, elapsedMs });
       }
-    }
-
-    function revealNextHint() {
-      if (state.roundOver) return;
-      if (state.hintsShown < MAX_HINTS) {
-        state.hintsShown += 1;
-        addLog(`Hint ${state.hintsShown} revealed.`);
-        render();
-      } else {
-        $("statusMsg").textContent = "All 5 hints are already revealed.";
-      }
-    }
-
-    function passTurn() {
-      if (state.roundOver) return;
-      const p = state.currentPlayer;
-      const pName = state.mode === "solo" ? "You" : `Player ${p + 1}`;
-      state.passedPlayers.add(p);
-      addLog(`${pName} passed on hint ${state.hintsShown}.`);
-
-      if (checkAllPassed()) {
-        if (state.bestGuess) {
-          const w = state.bestGuess.player;
-          state.scores[w] += 1;
-          finishRound(`Player ${w + 1} wins the point with ${state.bestGuess.hintsUsed} hint(s)!`);
-        } else {
-          finishRound("Both sides passed — nobody gets the point this round.");
-        }
-        return;
-      }
-
-      switchTurn();
       render();
-    }
-
-    function render() {
-      const isSolo = state.mode === "solo";
-      $("p1Label").textContent = isSolo ? "Solo Score" : "Player 1";
-      $("p2Label").textContent = isSolo ? "Par (Hints Left)" : "Player 2";
-      $("p1Score").textContent = state.scores[0];
-      $("p2Score").textContent = isSolo ? (MAX_HINTS - state.hintsShown) : state.scores[1];
-      $("targetInfo").textContent = isSolo ? "Bonus Scoring" : `First to ${TARGET_SCORE}`;
-      $("roundNum").textContent = state.round;
-
-      $("p1Card").classList.toggle("active", state.currentPlayer === 0 && !state.roundOver);
-      $("p2Card").classList.toggle("active", !isSolo && state.currentPlayer === 1 && !state.roundOver);
-
-      const activeName = isSolo ? "Your" : `Player ${state.currentPlayer + 1}'s`;
-      $("turnPill").textContent = state.roundOver ? "Round Complete" : `${activeName} Turn`;
-      $("hintCountPill").textContent = `Hints: ${state.hintsShown} / ${MAX_HINTS}`;
-
-      $("bestHintInfo").textContent = state.bestGuess
-        ? `Target to beat: Player ${state.bestGuess.player + 1} (${state.bestGuess.hintsUsed} hint${state.bestGuess.hintsUsed > 1 ? "s" : ""})`
-        : "Best guess this round: none yet";
-
-      const hints = state.character.hints.slice(0, state.hintsShown);
-      $("hintsList").innerHTML = hints
-        .map((h, i) => `<div class="hint-item"><span>Hint ${i + 1}</span>${h}</div>`)
-        .join("");
-
-      $("nextHintBtn").disabled = state.roundOver || state.hintsShown >= MAX_HINTS;
-    }
-
-    $("guessForm").addEventListener("submit", handleGuess);
-    $("nextHintBtn").addEventListener("click", revealNextHint);
-    $("passBtn").addEventListener("click", passTurn);
-    $("nextRoundBtn").addEventListener("click", () => {
-      state.round += 1;
-      startRound(state.round % 2 === 0 ? 1 : 0);
     });
-    $("resetMatchBtn").addEventListener("click", resetMatch);
-    $("modeSelect").addEventListener("change", resetMatch);
+
+    $("giveUpBtn").addEventListener("click", () => {
+      if (state.roundOver || state.myCorrect) return;
+      state.mySkipped = true;
+      state.myStatus = "Skipped";
+      $("guessInput").disabled = true;
+      $("guessBtn").disabled = true;
+      $("nextHintBtn").disabled = true;
+      $("giveUpBtn").disabled = true;
+      $("statusMsg").textContent = `Skipped round. Waiting for ${state.oppName}…`;
+      send({ type: "skipRound" });
+      evaluateSimultaneousRound();
+      render();
+    });
+
+    $("nextRoundBtn").addEventListener("click", () => {
+      if (state.role !== "host") return;
+      if (state.matchOver) {
+        state.myScore = 0;
+        state.oppScore = 0;
+        state.usedIndices = [];
+        state.round = 0;
+      }
+      const nextRound = state.round + 1;
+      const idx = pickNextCharIndex();
+      const startAt = Date.now();
+      startRoundSync(nextRound, idx, startAt);
+      send({
+        type: "roundStart",
+        round: nextRound,
+        charIndex: idx,
+        startAt,
+        myScore: state.oppScore,
+        oppScore: state.myScore
+      });
+    });
 
     populateDatalist();
-    startRound(0);
+    const roomParam = new URLSearchParams(location.search).get("room");
+    if (roomParam) {
+      $("codeInput").value = roomParam.toUpperCase().slice(0, 4);
+    }
   </script>
 </body>
 </html>
