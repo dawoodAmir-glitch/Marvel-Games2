@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MCU Identity — Live Room Showdown</title>
+  <title>Comic Blur Showdown — Marvel & DC Live</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
@@ -15,11 +15,13 @@
       --muted: #93a4bf;
       --accent: #facc15;
       --accent-2: #38bdf8;
+      --dc: #60a5fa;
+      --marvel: #f87171;
       --ok: #22c55e;
       --bad: #f43f5e;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
@@ -33,17 +35,15 @@
 
     .wrap {
       width: 100%;
-      max-width: 760px;
+      max-width: 740px;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
-
     .hidden { display: none !important; }
 
     header {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
@@ -52,15 +52,13 @@
       border-radius: 14px;
       padding: 14px 18px;
     }
-
     h1 {
       margin: 0;
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       letter-spacing: 0.04em;
       color: var(--accent);
       text-transform: uppercase;
     }
-
     .sub { font-size: 0.82rem; color: var(--muted); }
 
     .card {
@@ -75,29 +73,28 @@
 
     .home-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
     }
-
     .box {
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
     label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--muted);
     }
 
-    input {
+    input[type="text"], select {
       width: 100%;
       background: var(--bg);
       color: var(--text);
@@ -107,7 +104,7 @@
       font-size: 0.95rem;
       outline: none;
     }
-    input:focus { border-color: var(--accent); }
+    input[type="text"]:focus, select:focus { border-color: var(--accent); }
 
     button {
       border: none;
@@ -120,11 +117,13 @@
     }
     button:active { transform: translateY(1px); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
-
     .btn-primary { background: var(--accent); color: #0b0f17; }
     .btn-secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-success { background: var(--ok); color: #07130b; }
     .btn-info { background: var(--accent-2); color: #06131c; }
+    .btn-success { background: var(--ok); color: #07130b; }
+
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row > * { flex: 1; }
 
     .room-code {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -149,7 +148,6 @@
       border-radius: 14px;
       padding: 12px 16px;
     }
-
     .player {
       padding: 10px 12px;
       border-radius: 10px;
@@ -158,1034 +156,566 @@
     }
     .player.opp { text-align: right; }
     .player.locked { border-color: var(--ok); }
-    .player-name { font-weight: 800; font-size: 0.95rem; }
+    .player-name { font-weight: 800; font-size: 0.92rem; }
     .player-pts { font-size: 1.5rem; font-weight: 900; color: var(--accent); }
-    .player-meta { font-size: 0.76rem; color: var(--muted); }
-
+    .player-meta { font-size: 0.74rem; color: var(--muted); }
     .round-badge {
       text-align: center;
       font-size: 0.8rem;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--accent-2);
       text-transform: uppercase;
       letter-spacing: 0.06em;
     }
 
-    .meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .pill {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.78rem;
-    }
-    .pill.gold { border-color: var(--accent); color: var(--accent); }
-    .pill.ok { border-color: var(--ok); color: var(--ok); }
-
     .dot {
       display: inline-block;
-      width: 9px;
-      height: 9px;
+      width: 9px; height: 9px;
       border-radius: 50%;
       background: var(--bad);
       margin-right: 6px;
     }
     .dot.on { background: var(--ok); }
 
-    .hints {
+    .stage {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+    .badges {
+      display: flex;
       gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
     }
-
-    .hint-item {
-      background: var(--panel-2);
-      border-left: 4px solid var(--accent-2);
-      border-radius: 10px;
-      padding: 11px 14px;
-      font-size: 0.98rem;
-      line-height: 1.4;
-    }
-    .hint-item span {
-      display: inline-block;
+    .tag {
       font-size: 0.72rem;
-      font-weight: 800;
+      font-weight: 900;
       text-transform: uppercase;
-      color: var(--accent-2);
-      margin-right: 8px;
+      letter-spacing: 0.06em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .tag.marvel { border-color: var(--marvel); color: var(--marvel); }
+    .tag.dc { border-color: var(--dc); color: var(--dc); }
+    .tag.gold { border-color: var(--accent); color: var(--accent); }
+
+    .canvas-frame {
+      width: 240px;
+      height: 180px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: #06080d;
+      position: relative;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
-    .guess-form {
+    .absurd-hint {
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.4;
+      color: var(--text);
+      max-width: 580px;
+    }
+    .extra-hint {
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .guess-row {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
     }
-    .guess-input { flex: 1; min-width: 200px; }
+    .guess-row input { flex: 1; min-width: 220px; }
 
-    .status {
+    .status-msg {
       min-height: 22px;
-      font-size: 0.92rem;
-      font-weight: 700;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 800;
     }
-    .status.ok { color: var(--ok); }
-    .status.bad { color: var(--bad); }
+    .ok { color: var(--ok); }
+    .bad { color: var(--bad); }
 
-    .reveal-box {
-      background: rgba(34, 197, 94, 0.12);
+    .result-box {
+      background: rgba(34, 197, 94, 0.1);
       border: 1px solid var(--ok);
       border-radius: 12px;
       padding: 14px;
+      text-align: center;
     }
-
-    .log {
-      font-size: 0.84rem;
-      color: var(--muted);
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-      max-height: 165px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .row > * { flex: 1; }
+    .result-title { font-size: 1.1rem; font-weight: 900; margin-bottom: 4px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
       <div>
-        <h1>MCU Identity Live</h1>
-        <div class="sub">Simultaneous 2-Player Room • Fewer hints = point</div>
+        <h1>Comic Blur Showdown</h1>
+        <div class="sub">Marvel + DC • 5 Rounds • Blurred Image + Absurd Hint</div>
       </div>
-      <div class="row" style="flex:0 0 auto;">
-        <button class="btn-secondary hidden" id="leaveBtn">Leave Room</button>
-      </div>
+      <button class="btn-secondary hidden" id="leaveBtn">Leave</button>
     </header>
 
-    <!-- HOME VIEW -->
+    <!-- HOME -->
     <section class="card" id="homeView">
-      <div>
-        <label for="nameInput">Your Display Name</label>
-        <input id="nameInput" type="text" maxlength="18" placeholder="e.g. Dawood" style="margin-top:6px;" />
+      <div class="home-grid">
+        <div>
+          <label for="nameInput">Your Name</label>
+          <input id="nameInput" type="text" maxlength="16" placeholder="e.g. Dawood" style="margin-top:6px;" />
+        </div>
+        <div>
+          <label for="universeSelect">Roster</label>
+          <select id="universeSelect" style="margin-top:6px;">
+            <option value="both">Marvel + DC Mix</option>
+            <option value="marvel">Marvel Only</option>
+            <option value="dc">DC Only</option>
+          </select>
+        </div>
       </div>
 
       <div class="home-grid">
         <div class="box">
-          <div style="font-weight:900;font-size:1.05rem;color:var(--accent);">Create a Room</div>
-          <div class="sub">Get a 4-letter code and invite link. Send it to your friend and start as soon as they join.</div>
-          <button class="btn-primary" id="createRoomBtn">Create Room</button>
+          <div style="font-weight:900;color:var(--accent);">Create Room</div>
+          <div class="sub">Share a 4-letter code or invite link for a live 5-round match.</div>
+          <button class="btn-primary" id="createBtn">Create Room</button>
         </div>
-
         <div class="box">
-          <div style="font-weight:900;font-size:1.05rem;color:var(--accent-2);">Join a Friend</div>
-          <div class="sub">Enter the 4-letter code (or open their invite link directly).</div>
-          <input id="codeInput" type="text" maxlength="4" placeholder="CODE" style="text-transform:uppercase;letter-spacing:0.2em;text-align:center;" />
-          <button class="btn-info" id="joinRoomBtn">Join Room</button>
+          <div style="font-weight:900;color:var(--accent-2);">Join Room</div>
+          <input id="codeInput" type="text" maxlength="4" placeholder="CODE" style="text-transform:uppercase;text-align:center;letter-spacing:0.2em;" />
+          <button class="btn-info" id="joinBtn">Join</button>
         </div>
       </div>
-
-      <div class="status bad" id="homeError"></div>
+      <div class="status-msg bad" id="homeErr"></div>
     </section>
 
-    <!-- WAITING ROOM VIEW -->
-    <section class="card hidden" id="waitingView" style="text-align:center;align-items:center;">
-      <div class="sub" style="text-transform:uppercase;font-weight:800;letter-spacing:0.06em;">Share Room Code</div>
+    <!-- WAITING -->
+    <section class="card hidden" id="waitView" style="text-align:center;align-items:center;">
+      <div class="sub" style="text-transform:uppercase;font-weight:800;">Room Code</div>
       <div class="room-code" id="waitCode">----</div>
-      <div class="sub" id="waitStatus">Waiting for your friend to connect…</div>
-      <div class="row" style="width:100%;max-width:440px;">
+      <div class="sub" id="waitStatus">Waiting for your friend to join…</div>
+      <div class="row" style="width:100%;max-width:420px;">
         <button class="btn-primary" id="copyLinkBtn">Copy Invite Link</button>
         <button class="btn-secondary" id="copyCodeBtn">Copy Code</button>
       </div>
     </section>
 
-    <!-- LIVE GAME VIEW -->
+    <!-- GAME -->
     <section class="hidden" id="gameView" style="display:flex;flex-direction:column;gap:14px;">
       <div class="scoreboard">
         <div class="player" id="myCard">
-          <div class="player-name"><span class="dot" id="myDot"></span><span id="myNameLabel">You</span></div>
+          <div class="player-name"><span class="dot on"></span><span id="myNameLabel">You</span></div>
           <div class="player-pts" id="myScore">0</div>
-          <div class="player-meta" id="myMeta">Hint 1/5 • Ready</div>
+          <div class="player-meta" id="myMeta">Picking…</div>
         </div>
-
         <div class="round-badge">
-          <div>Round <span id="roundNum">1</span></div>
-          <div class="sub">First to 5</div>
-          <div class="sub" id="syncTimer">Live</div>
+          <div>Round <span id="roundNum">1</span> / 5</div>
+          <div class="sub">Exact = +2 • Close = +1</div>
         </div>
-
         <div class="player opp" id="oppCard">
           <div class="player-name"><span id="oppNameLabel">Friend</span><span class="dot" id="oppDot" style="margin-left:6px;margin-right:0;"></span></div>
           <div class="player-pts" id="oppScore">0</div>
-          <div class="player-meta" id="oppMeta">Hint 1/5 • Thinking</div>
+          <div class="player-meta" id="oppMeta">Picking…</div>
         </div>
       </div>
 
       <main class="card">
-        <div class="meta-row">
-          <div>
-            <span class="pill gold" id="modePill">Simultaneous Mode</span>
-            <span class="pill" id="hintPill">Your Hints: 1 / 5</span>
+        <div class="stage">
+          <div class="badges">
+            <span class="tag gold" id="blurTag">Blur: 95%</span>
+            <span class="tag" id="uniTag">Universe</span>
           </div>
-          <div id="oppStatusPill" class="pill">Friend: Thinking…</div>
+          <div class="canvas-frame">
+            <canvas id="portraitCanvas" width="240" height="180"></canvas>
+          </div>
+          <div class="absurd-hint" id="absurdHint"></div>
+          <div class="extra-hint hidden" id="extraHint"></div>
         </div>
 
-        <div class="hints" id="hintsList"></div>
-
-        <form class="guess-form" id="guessForm">
-          <input
-            class="guess-input"
-            id="guessInput"
-            list="characterList"
-            placeholder="Type your MCU character guess anytime…"
-            autocomplete="off"
-            required
-          />
-          <datalist id="characterList"></datalist>
-          <button class="btn-primary" type="submit" id="guessBtn">Submit Guess</button>
+        <form class="guess-row" id="guessForm">
+          <input id="guessInput" type="text" list="charDatalist" placeholder="Type 1 guess (e.g. Batman, Iron Man)..." autocomplete="off" required />
+          <datalist id="charDatalist"></datalist>
+          <button class="btn-primary" type="submit" id="lockBtn">Lock Guess</button>
         </form>
 
-        <div class="status" id="statusMsg"></div>
-
-        <div class="reveal-box hidden" id="revealBox">
-          <div id="revealTitle" style="font-weight:900;font-size:1.05rem;margin-bottom:4px;"></div>
-          <div id="revealDetail" class="sub"></div>
-        </div>
-
         <div class="row">
-          <button class="btn-secondary" type="button" id="nextHintBtn">Reveal Next Hint</button>
-          <button class="btn-secondary" type="button" id="giveUpBtn">Skip Round</button>
-          <button class="btn-success hidden" type="button" id="nextRoundBtn">Next Round</button>
+          <button class="btn-secondary" type="button" id="unblurBtn">Unblur Slightly (Costs 1 Accuracy)</button>
+          <button class="btn-success hidden" type="button" id="nextBtn">Next Round</button>
         </div>
 
-        <div class="log" id="roundLog"></div>
+        <div class="status-msg" id="statusMsg"></div>
+
+        <div class="result-box hidden" id="resultBox">
+          <div class="result-title" id="resultTitle"></div>
+          <div class="sub" id="resultDetail"></div>
+        </div>
       </main>
     </section>
   </div>
 
   <script>
-    const CHARACTERS = [
-  {
-    name: "Iron Man",
-    aliases: ["tony stark"],
-    movie: "Iron Man / The Avengers",
-    hints: [
-      "A cheeseburger in a Malibu glass box is the first thing he asks for after waking up.",
-      "His suit's HUD voice originally had a different name before a Friday swap.",
-      "He once wore a yellow-and-red prototype that only flew three feet before slamming a garage wall.",
-      "A Swiss bank account and a Stark Industries weapons gala in Bern frame his early guilt.",
-      "The arc reactor in his chest runs on a palladium-replacing element he synthesized in his lab."
-    ]
-  },
-  {
-    name: "Captain America",
-    aliases: ["steve rogers", "cap"],
-    movie: "Captain America: The First Avenger",
-    hints: [
-      "He got his Brooklyn apartment back via a 70-year-delayed baseball card check.",
-      "A USO stage routine with chorus girls was his first public combat assignment.",
-      "He kept a compass with a faded photograph inside his watch casing.",
-      "His pre-serum medical file lists asthma, scarlet fever, and rheumatic fever.",
-      "A vibranium disc painted in red, white, and blue is his signature defense."
-    ]
-  },
-  {
-    name: "Thor",
-    aliases: ["thor odinson", "god of thunder"],
-    movie: "Thor / The Avengers",
-    hints: [
-      "He demanded 'another' in a New Mexico diner and smashed the mug.",
-      "A haircut in a Sakaar chair cost him his long locks before a lightning strike.",
-      "He once shared an apartment with a guy named Darryl.",
-      "His father's ravens, Huginn and Muninn, watch the realms for him.",
-      "A dwarf-forged hammer that judges worthiness answers his call."
-    ]
-  },
-  {
-    name: "Hulk",
-    aliases: ["bruce banner", "professor hulk"],
-    movie: "The Incredible Hulk / The Avengers",
-    hints: [
-      "A bottling plant cut on his finger sent a single drop into a soft drink.",
-      "He once tried to end things in the Arctic only to have the other guy spit the bullet out.",
-      "A purple stretchy pair of pants is practically a running gag around him.",
-      "He spent two years in a Sakaar arena wearing a helmet with one horn.",
-      "Gamma radiation turns this physicist into a green giant."
-    ]
-  },
-  {
-    name: "Black Widow",
-    aliases: ["natasha romanoff", "natasha"],
-    movie: "Black Widow / The Avengers",
-    hints: [
-      "A ledger with red ink haunted her interrogation scene in a Russian warehouse.",
-      "She posed as a Stark Industries legal rep at a Senate hearing.",
-      "Her fake family in Ohio included a sister who mocked her vest pockets.",
-      "A chemical counteragent kept in glass vials frees widows from pheromone control.",
-      "She was the KGB-trained spy who went rogue for S.H.I.E.L.D."
-    ]
-  },
-  {
-    name: "Hawkeye",
-    aliases: ["clint barton", "ronin"],
-    movie: "The Avengers",
-    hints: [
-      "He spent perched hours inside a Helicarrier vent shaft waiting for a signal.",
-      "A hearing aid sits quietly behind his ear in later appearances.",
-      "He once played golf with a retired Avenger while waiting for a call.",
-      "His arrows carry USB drives, putty, and grappling cables.",
-      "The Avengers' master archer with a bow and quiver."
-    ]
-  },
-  {
-    name: "Black Panther",
-    aliases: ["t'challa", "tchalla"],
-    movie: "Black Panther",
-    hints: [
-      "He spoke Xhosa in a Vienna UN building moments before an explosion.",
-      "A ring carved with a panther head passes down his royal line.",
-      "He ran alongside—not ahead of—his Dora Milaje in a jungle chase.",
-      "His ancestors greet him on a purple-sand plane after drinking a plant extract.",
-      "The vibranium-suited monarch of Wakanda."
-    ]
-  },
-  {
-    name: "Doctor Strange",
-    aliases: ["stephen strange"],
-    movie: "Doctor Strange",
-    hints: [
-      "A photographic memory let him recite car-crash trivia while driving in the rain.",
-      "A shattered Jaeger-LeCoultre watch sat in his drawer as a reminder.",
-      "He wore a sling ring on his ring finger to draw fiery mandalas.",
-      "A bargain with a dimension-devouring entity broke a temporal loop.",
-      "The Sanctum Sanctorum sorcerer with the Eye of Agamotto."
-    ]
-  },
-  {
-    name: "Captain Marvel",
-    aliases: ["carol danvers", "vers"],
-    movie: "Captain Marvel",
-    hints: [
-      "A Kree memory suppressor tried to erase her past under a four-letter alias.",
-      "She hitchhiked past a Blockbuster video store in the nineties.",
-      "A cat that swallows Tesseract-class cubes sat on her shoulder.",
-      "Her binary glow lights up after tearing off a neural inhibitor.",
-      "The cosmic Air Force pilot turned Avenger."
-    ]
-  },
-  {
-    name: "Spider-Man",
-    aliases: ["peter parker", "spidey"],
-    movie: "Spider-Man: Homecoming",
-    hints: [
-      "A discarded toaster in a Queens dumpster held his homemade web-shooters.",
-      "He swapped a school bus window view for a German airport tarmac.",
-      "A Stark suit's 'Training Wheels Protocol' kept his web variants locked.",
-      "He stayed glued to a ceiling in a donut shop waiting for a lecture.",
-      "The web-slinging hero from Queens."
-    ]
-  },
-  {
-    name: "Ant-Man",
-    aliases: ["scott lang"],
-    movie: "Ant-Man",
-    hints: [
-      "A Baskin-Robbins nametag was his first post-prison hurdle.",
-      "He communicated with flying insects using a wrist-mounted ultrasonic emitter.",
-      "A van parked in a San Francisco storage lot held a quantum tunnel.",
-      "He ate a sandwich thrown by a teammate mid-battle at an airport.",
-      "The size-shifting thief who wears Pym Particles."
-    ]
-  },
-  {
-    name: "Shang-Chi",
-    aliases: ["shaun"],
-    movie: "Shang-Chi and the Legend of the Ten Rings",
-    hints: [
-      "A bus without brakes tore through San Francisco while he kept his calm.",
-      "His childhood training ended the moment he fled across an ocean.",
-      "A myth-woven Ta Lo forest hides behind a shifting bamboo maze.",
-      "He learned to redirect kinetic force with open palms rather than blades.",
-      "The martial artist who inherited the Ten Rings."
-    ]
-  },
-  {
-    name: "Winter Soldier",
-    aliases: ["bucky barnes", "bucky", "white wolf"],
-    movie: "Captain America: The Winter Soldier",
-    hints: [
-      "Nine Russian code words—'Longing, rusted, furnace...'—triggered his reboot.",
-      "He flipped a combat knife in mid-air during a highway ambush.",
-      "A notebook entry on 'Steve's list' referenced disco and Thai food.",
-      "Wakandan cryo-sleep erased the trigger words from his mind.",
-      "The metal-armed childhood friend of Steve Rogers."
-    ]
-  },
-  {
-    name: "Falcon",
-    aliases: ["sam wilson"],
-    movie: "Captain America: The Winter Soldier",
-    hints: [
-      "He ran a VA support group before jogging past a certain morning runner.",
-      "A reconnaissance drone named Redwing docks inside his backpack.",
-      "He traded quips with an engineer in a German hangar before taking flight.",
-      "He practiced shield throws in the woods before accepting a mantle.",
-      "The winged Avenger who succeeded Steve Rogers."
-    ]
-  },
-  {
-    name: "War Machine",
-    aliases: ["james rhodes", "rhodey"],
-    movie: "Iron Man 2",
-    hints: [
-      "He stood in the background of a desert test before taking the Mark II.",
-      "A party brawl in a Malibu mansion forced his first solo deployment.",
-      "Hammer Tech bolted extra gatling guns onto his shoulders.",
-      "Experimental leg braces helped him walk again after a mid-air fall.",
-      "Tony Stark's Air Force friend in gray-and-black armor."
-    ]
-  },
-  {
-    name: "Vision",
-    aliases: ["the vision"],
-    movie: "Avengers: Age of Ultron",
-    hints: [
-      "He paused mid-battle to remark on the sheer beauty of a falling city.",
-      "He wore a knit sweater and a newsboy cap while hiding in Edinburgh.",
-      "A synthetic body grown in a Seoul lab needed a lightning bolt to wake.",
-      "He is 'not a monster, and not Jarvis.'",
-      "The vibranium android who carried the Mind Stone."
-    ]
-  },
-  {
-    name: "Scarlet Witch",
-    aliases: ["wanda maximoff", "wanda"],
-    movie: "Avengers: Age of Ultron",
-    hints: [
-      "A Sokovian protest poster and an unexploded mortar shaped her resentment.",
-      "She subtly nudged a crane and a traffic light during a Lagos pursuit.",
-      "A television broadcast format shifted aspect ratios around her grief.",
-      "She studied runes from a dark book while isolating on a mountain.",
-      "The crimson-energy Avenger from Sokovia."
-    ]
-  },
-  {
-    name: "Loki",
-    aliases: ["god of mischief"],
-    movie: "Thor / The Avengers",
-    hints: [
-      "He stabbed a projection in a Stuttgart gala before surrendering on purpose.",
-      "A tesseract cube slipped out of a briefcase during a 2012 lobby brawl.",
-      "He once turned into a snake just to surprise his brother as a kid.",
-      "A desert ticket stub and a TVA jacket mark his timeline detour.",
-      "Thor's adoptive brother and the God of Mischief."
-    ]
-  },
-  {
-    name: "Thanos",
-    aliases: ["the mad titan"],
-    movie: "Avengers: Infinity War / Endgame",
-    hints: [
-      "He tossed a single bladed double-edge sword aside before fighting three heroes.",
-      "A farmhouse garden on Titan II was his quiet retirement spot.",
-      "He left his armor hanging like a scarecrow after his first victory.",
-      "He told a daughter on Vormir that his choices cost everything.",
-      "The purple warlord collecting the Infinity Stones."
-    ]
-  },
-  {
-    name: "Hela",
-    aliases: ["goddess of death"],
-    movie: "Thor: Ragnarok",
-    hints: [
-      "A mural hidden behind peeling paint in an Asgardian vault told her story.",
-      "She summoned necroswords out of thin air inside a throne room.",
-      "A giant bat-like hound fought beside her on the Bifrost bridge.",
-      "She dismissed the 'pomp and circumstance' of her father's legacy.",
-      "Odin's exiled firstborn and the Goddess of Death."
-    ]
-  },
-  {
-    name: "Killmonger",
-    aliases: ["erik stevens", "n'jadaka", "njadaka"],
-    movie: "Black Panther",
-    hints: [
-      "A London museum curator's conversation ended with a quiet poison exit.",
-      "A pair of circular scars on his skin matched a Wakandan ritual count.",
-      "He quoted his father's last words about the sun never setting.",
-      "He challenged for the throne using a ceremonial spear at Warrior Falls.",
-      "The cousin who fought T'Challa for Wakanda's throne."
-    ]
-  },
-  {
-    name: "Ultron",
-    aliases: ["age of ultron"],
-    movie: "Avengers: Age of Ultron",
-    hints: [
-      "He sang 'I've Got No Strings' while limping out of a damaged server.",
-      "He cut off a subordinate's arm after a joke about 'the man.'",
-      "He used a vibranium shipment in a South African shipyard.",
-      "He claimed humanity's extinction was 'not a defect, it's a return.'",
-      "The rogue AI created from Chitauri code in Age of Ultron."
-    ]
-  },
-  {
-    name: "Red Skull",
-    aliases: ["johann schmidt"],
-    movie: "Captain America: The First Avenger",
-    hints: [
-      "A carved stone relief in a Norwegian church pointed him toward a cube.",
-      "He wore a leather trench coat over a scorched, crimson face.",
-      "He lectured a scientist in a Bavarian castle about 'the spear of Odin.'",
-      "He floats silently in a hood over a mountain precipice.",
-      "The WWII Hydra commander obsessed with the Tesseract."
-    ]
-  },
-  {
-    name: "Doctor Octopus",
-    aliases: ["doc ock", "otto octavius"],
-    movie: "Spider-Man: No Way Home",
-    hints: [
-      "He siphoned electricity from a bridge pylon before noticing a different mask.",
-      "A neural chip on the back of his neck keeps four steel limbs from taking over.",
-      "He called a younger hero 'oscar-worthy' after losing his power source.",
-      "He tried to recreate a miniature sun in his original lab.",
-      "The four-armed scientist villain from Spider-Man."
-    ]
-  },
-  {
-    name: "Green Goblin",
-    aliases: ["norman osborn"],
-    movie: "Spider-Man: No Way Home",
-    hints: [
-      "He sat in a soup kitchen line wearing a torn hoodie before his mask returned.",
-      "A shard of glass drew blood on his knuckles inside a condo hallway.",
-      "He rigged a pumpkin bomb with a blinking timer during a lobby fight.",
-      "He told a hero that 'no good deed goes unpunished.'",
-      "The glider-riding villain in green-and-purple armor."
-    ]
-  },
-  {
-    name: "Mysterio",
-    aliases: ["quentin beck"],
-    movie: "Spider-Man: Far From Home",
-    hints: [
-      "A holographic projector rig inside a Prague warehouse powered his 'magic.'",
-      "He blamed a 'barf' acronym for his team's credit being stolen.",
-      "He wore a motion-capture suit with ping-pong balls before adding a fishbowl.",
-      "He manipulated a drone swarm over London's Tower Bridge.",
-      "The illusionist villain from Spider-Man: Far From Home."
-    ]
-  },
-  {
-    name: "Vulture",
-    aliases: ["adrian toomes"],
-    movie: "Spider-Man: Homecoming",
-    hints: [
-      "A Department of Damage Control notice shut down his clean-up contract.",
-      "He hijacked a Stark cargo plane over Long Island Sound.",
-      "He noticed a teenager's voice inside a prom-night sedan.",
-      "He refused to name a hero's identity in a prison yard.",
-      "The winged scavengers' boss in Spider-Man: Homecoming."
-    ]
-  },
-  {
-    name: "Nick Fury",
-    aliases: ["fury"],
-    movie: "The Avengers / Captain Marvel",
-    hints: [
-      "He ate cold cereal while waiting for a billionaire in a donut shop.",
-      "A Level 7 clearance override kept a Helicarrier launch secret.",
-      "He used a pager that stayed silent until a cosmic snap.",
-      "He spoke 'motherf—' as his vision faded in a post-credits scene.",
-      "The eyepatch-wearing former director of S.H.I.E.L.D."
-    ]
-  },
-  {
-    name: "Shuri",
-    aliases: ["princess shuri"],
-    movie: "Black Panther",
-    hints: [
-      "She mocked sandals as 'what are those' inside a royal lab.",
-      "She tested sonic gauntlets on holographic dummies in a glass chamber.",
-      "She routed a kimoyo bead feed during a casino infiltration.",
-      "She argued over legacy science while trying to save an android.",
-      "T'Challa's genius younger sister in Wakanda."
-    ]
-  },
-  {
-    name: "Wong",
-    aliases: ["sorcerer supreme"],
-    movie: "Doctor Strange",
-    hints: [
-      "He kept a ledger of overdue mystical texts in a New York library.",
-      "He closed a portal cleanly on a limb during a battle.",
-      "He argued over a patty melt order before opening a gateway.",
-      "He passed a bureaucratic test to hold a title during the Blip.",
-      "The portal-opening master of Kamar-Taj."
-    ]
-  }
-];
-  
-    const TARGET_SCORE = 5;
-    const MAX_HINTS = 5;
-    const PEER_PREFIX = "mcu-live-v1-";
+    const TOTAL_ROUNDS = 5;
+    const PEER_PREFIX = "comic-blur-v1-";
 
-    const $ = (id) => document.getElementById(id);
+    const ROSTER = [
+      // MARVEL
+      { name: "Iron Man", universe: "Marvel", aliases: ["tony stark"], colorA: "#b91c1c", colorB: "#facc15", shape: "arc", absurd: "Local man refuses to use Bluetooth and invents a glowing toaster chest to win an argument." },
+      { name: "Captain America", universe: "Marvel", aliases: ["steve rogers", "cap"], colorA: "#1d4ed8", colorB: "#e2e8f0", shape: "star", absurd: "Boomer wakes up from a 70-year nap, still writes checks, and throws a frisbee at war criminals." },
+      { name: "Thor", universe: "Marvel", aliases: ["thor odinson"], colorA: "#0284c7", colorB: "#cbd5e1", shape: "hammer", absurd: "Dramatic theater kid gets evicted by his dad, orders 200 coffees, and fights with a drywall mallet." },
+      { name: "Hulk", universe: "Marvel", aliases: ["bruce banner"], colorA: "#15803d", colorB: "#86efac", shape: "fist", absurd: "Anger-management graduate whose pants are the true unsung hero of cinema." },
+      { name: "Spider-Man", universe: "Marvel", aliases: ["peter parker", "spidey"], colorA: "#dc2626", colorB: "#2563eb", shape: "web", absurd: "Broke teenager ignores rent to do unpaid gymnastics in spandex while his landlord sighs." },
+      { name: "Doctor Strange", universe: "Marvel", aliases: ["stephen strange"], colorA: "#7c2d12", colorB: "#f59e0b", shape: "eye", absurd: "Arrogant surgeon crashes a Lambo, does hand yoga, and negotiates with a lava face." },
+      { name: "Black Panther", universe: "Marvel", aliases: ["t'challa", "tchalla"], colorA: "#1e1b4b", colorB: "#a855f7", shape: "claw", absurd: "King hides futuristic Wi-Fi behind grass huts until his cousin shows up with a grudge." },
+      { name: "Deadpool", universe: "Marvel", aliases: ["wade wilson"], colorA: "#991b1b", colorB: "#111827", shape: "mask", absurd: "Talkative tortilla with regeneration powers ruins the fourth wall and asks for the budget." },
+      { name: "Wolverine", universe: "Marvel", aliases: ["logan"], colorA: "#ca8a04", colorB: "#1e293b", shape: "claw", absurd: "Canadian badger man refuses to die, hates TSA scanners, and smells like wet cigar." },
+      { name: "Thanos", universe: "Marvel", aliases: ["mad titan"], colorA: "#581c87", colorB: "#eab308", shape: "gauntlet", absurd: "Purple gardening enthusiast solves math problems with jewelry instead of agricultural policy." },
 
-    let peer = null;
-    let conn = null;
+      // DC
+      { name: "Batman", universe: "DC", aliases: ["bruce wayne", "dark knight"], colorA: "#0f172a", colorB: "#facc15", shape: "bat", absurd: "Billionaire orphan spends his trust fund on furry cosplay and refuses to go to therapy." },
+      { name: "Superman", universe: "DC", aliases: ["clark kent"], colorA: "#2563eb", colorB: "#ef4444", shape: "shield", absurd: "Kansas farm boy wears glasses as a disguise and gets defeated by a shiny green rock." },
+      { name: "Wonder Woman", universe: "DC", aliases: ["diana prince"], colorA: "#b91c1c", colorB: "#fbbf24", shape: "tiara", absurd: "Demigoddess brings a truth-telling jump rope to a gunfight and critiques WWI logistics." },
+      { name: "The Flash", universe: "DC", aliases: ["barry allen"], colorA: "#dc2626", colorB: "#fde047", shape: "bolt", absurd: "Forensic scientist jogs so hard he accidentally breaks his mom's timeline every Tuesday." },
+      { name: "Aquaman", universe: "DC", aliases: ["arthur curry"], colorA: "#0d9488", colorB: "#f59e0b", shape: "trident", absurd: "Surfer bro becomes king of the ocean and sends aggressive DMs to dolphins." },
+      { name: "Joker", universe: "DC", aliases: ["arthur fleck"], colorA: "#6b21a8", colorB: "#22c55e", shape: "grin", absurd: "Local stand-up comedian turns clown makeup and bad tax policy into a citywide logistics crisis." },
+      { name: "Harley Quinn", universe: "DC", aliases: ["harleen quinzel"], colorA: "#db2777", colorB: "#06b6d4", shape: "mallet", absurd: "Former psychiatrist trades malpractice insurance for roller skates and an oversized wooden hammer." },
+      { name: "Green Lantern", universe: "DC", aliases: ["hal jordan"], colorA: "#16a34a", colorB: "#dcfce7", shape: "ring", absurd: "Pilot gets space jewelry powered by confidence and still somehow creates a giant green anvil." },
+      { name: "Lex Luthor", universe: "DC", aliases: ["alexander luthor"], colorA: "#475569", colorB: "#a855f7", shape: "globe", absurd: "Bald billionaire hates an alien so much he writes entire dissertations about property values." },
+      { name: "Darkseid", universe: "DC", aliases: ["uxas"], colorA: "#18181b", colorB: "#ef4444", shape: "omega", absurd: "Space dictator walks with hands behind his back and shoots red lasers from his eyebrows." }
+    ];
+
+    const $ = id => document.getElementById(id);
+    let peer = null, conn = null;
 
     const state = {
-      view: "home", // home | waiting | game
-      role: null, // host | guest
-      code: "",
-      myName: "Player 1",
-      oppName: "Friend",
-      connected: false,
-      round: 1,
-      charIndex: 0,
-      usedIndices: [],
-      myScore: 0,
-      oppScore: 0,
-      myHints: 1,
-      oppHints: 1,
-      myStatus: "Thinking…",
-      oppStatus: "Thinking…",
-      myCorrect: null, // null | { hintsUsed, elapsedMs }
-      oppCorrect: null,
-      mySkipped: false,
-      oppSkipped: false,
-      roundStartedAt: 0,
-      roundOver: false,
-      matchOver: false
+      role: null, code: "", myName: "You", oppName: "Friend", connected: false,
+      universe: "both", round: 1, deck: [], charIdx: 0,
+      myScore: 0, oppScore: 0,
+      blurLevel: 0, // 0 = very blurred, 1 = medium, 2 = clear
+      myGuess: null, oppGuess: null,
+      revealed: false, matchOver: false
     };
 
-    function normalize(str) {
-      return str.toLowerCase().replace(/[^a-z0-9]/g, "").trim();
-    }
-
+    function normalize(s) { return s.toLowerCase().replace(/[^a-z0-9]/g, "").trim(); }
     function randomCode() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-      let out = "";
-      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
-      return out;
+      return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+    }
+    function send(msg) { if (conn && conn.open) conn.send(msg); }
+
+    function filteredIndices() {
+      return ROSTER
+        .map((c, i) => ({ c, i }))
+        .filter(({ c }) => state.universe === "both" || c.universe.toLowerCase() === state.universe)
+        .map(({ i }) => i);
     }
 
-    function send(payload) {
-      if (conn && conn.open) conn.send(payload);
+    function pickDeck(n) {
+      const pool = filteredIndices().slice();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, Math.min(n, pool.length));
     }
 
-    function addLog(text) {
-      const div = document.createElement("div");
-      div.textContent = text;
-      $("roundLog").prepend(div);
+    function drawPortrait(c, level, revealText = false) {
+      const canvas = $("portraitCanvas");
+      const ctx = canvas.getContext("2d");
+      const off = document.createElement("canvas");
+      off.width = 240; off.height = 180;
+      const o = off.getContext("2d");
+
+      // Stylized comic emblem art
+      const grad = o.createLinearGradient(0, 0, 240, 180);
+      grad.addColorStop(0, c.colorA);
+      grad.addColorStop(1, "#090d16");
+      o.fillStyle = grad;
+      o.fillRect(0, 0, 240, 180);
+
+      o.fillStyle = c.colorB;
+      o.beginPath();
+      o.arc(120, 90, 56, 0, Math.PI * 2);
+      o.fill();
+
+      o.fillStyle = c.colorA;
+      o.beginPath();
+      if (c.shape === "star" || c.shape === "shield") {
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? 44 : 18;
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          const x = 120 + Math.cos(a) * r, y = 90 + Math.sin(a) * r;
+          i === 0 ? o.moveTo(x, y) : o.lineTo(x, y);
+        }
+      } else if (c.shape === "bolt") {
+        o.moveTo(132, 34); o.lineTo(86, 98); o.lineTo(118, 98); o.lineTo(106, 146); o.lineTo(154, 82); o.lineTo(122, 82);
+      } else {
+        o.roundRect(72, 46, 96, 88, 22);
+      }
+      o.closePath();
+      o.fill();
+
+      if (revealText) {
+        o.fillStyle = "#fff";
+        o.font = "900 20px system-ui, sans-serif";
+        o.textAlign = "center";
+        o.fillText(c.name.toUpperCase(), 120, 168);
+      }
+
+      // Pixelate + blur for "very blurred image" feel
+      const scales = [12, 28, 240];
+      const blurs = [10, 4, 0];
+      const s = revealText ? 240 : scales[level];
+      const b = revealText ? 0 : blurs[level];
+
+      ctx.clearRect(0, 0, 240, 180);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(off, 0, 0, s, Math.round((s * 180) / 240));
+      ctx.imageSmoothingEnabled = true;
+      ctx.filter = b ? `blur(${b}px)` : "none";
+      ctx.drawImage(canvas, 0, 0, s, Math.round((s * 180) / 240), 0, 0, 240, 180);
+      ctx.filter = "none";
     }
 
-    function populateDatalist() {
-      $("characterList").innerHTML = CHARACTERS
-        .map((c) => `<option value="${c.name}"></option>`)
-        .join("");
+    function showView(v) {
+      $("homeView").classList.toggle("hidden", v !== "home");
+      $("waitView").classList.toggle("hidden", v !== "wait");
+      $("gameView").classList.toggle("hidden", v !== "game");
+      $("leaveBtn").classList.toggle("hidden", v === "home");
     }
 
-    function pickNextCharIndex() {
-      if (state.usedIndices.length >= CHARACTERS.length) state.usedIndices = [];
-      const avail = CHARACTERS.map((_, i) => i).filter((i) => !state.usedIndices.includes(i));
-      const idx = avail[Math.floor(Math.random() * avail.length)];
-      state.usedIndices.push(idx);
-      return idx;
-    }
-
-    function showView(view) {
-      state.view = view;
-      $("homeView").classList.toggle("hidden", view !== "home");
-      $("waitingView").classList.toggle("hidden", view !== "waiting");
-      $("gameView").classList.toggle("hidden", view !== "game");
-      $("leaveBtn").classList.toggle("hidden", view === "home");
-    }
-
-    function startRoundSync(round, charIndex, startAt) {
+    function startRound(round, charIdx, reset = false) {
+      if (reset) { state.myScore = 0; state.oppScore = 0; state.matchOver = false; }
       state.round = round;
-      state.charIndex = charIndex;
-      state.roundStartedAt = startAt || Date.now();
-      state.myHints = 1;
-      state.oppHints = 1;
-      state.myStatus = "Thinking…";
-      state.oppStatus = "Thinking…";
-      state.myCorrect = null;
-      state.oppCorrect = null;
-      state.mySkipped = false;
-      state.oppSkipped = false;
-      state.roundOver = false;
+      state.charIdx = charIdx;
+      state.blurLevel = 0;
+      state.myGuess = null;
+      state.oppGuess = null;
+      state.revealed = false;
+
+      const c = ROSTER[charIdx];
+      $("uniTag").textContent = c.universe;
+      $("uniTag").className = `tag ${c.universe.toLowerCase()}`;
+      $("absurdHint").textContent = `“${c.absurd}”`;
+      $("extraHint").textContent = `Extra clue: ${c.universe} hero/villain • starts with "${c.name[0]}"`;
+      $("extraHint").classList.add("hidden");
 
       $("guessInput").value = "";
       $("guessInput").disabled = false;
-      $("guessBtn").disabled = false;
-      $("nextHintBtn").disabled = false;
-      $("giveUpBtn").disabled = false;
-      $("nextRoundBtn").classList.add("hidden");
-      $("revealBox").classList.add("hidden");
+      $("lockBtn").disabled = false;
+      $("lockBtn").textContent = "Lock Guess";
+      $("unblurBtn").disabled = false;
+      $("nextBtn").classList.add("hidden");
+      $("resultBox").classList.add("hidden");
       $("statusMsg").textContent = "";
-      $("statusMsg").className = "status";
+      $("statusMsg").className = "status-msg";
 
-      addLog(`--- Round ${round} live! Both players have Hint 1 ---`);
+      drawPortrait(c, 0, false);
       render();
     }
 
-    function evaluateSimultaneousRound() {
-      if (state.roundOver) return;
-      const bothDone = (state.myCorrect || state.mySkipped) && (state.oppCorrect || state.oppSkipped);
-      if (!bothDone) return;
+    function scoreGuess(raw, c) {
+      const g = normalize(raw);
+      if (!g) return 0;
+      const targets = [c.name, ...(c.aliases || [])].map(normalize);
+      if (targets.includes(g)) return 100; // exact
+      if (targets.some(t => t.includes(g) || g.includes(t)) && g.length >= 4) return 60; // close partial
+      return 0;
+    }
 
-      state.roundOver = true;
-      const c = CHARACTERS[state.charIndex];
+    function evaluateRound() {
+      if (state.myGuess === null || state.oppGuess === null || state.revealed) return;
+      state.revealed = true;
+      const c = ROSTER[state.charIdx];
+      drawPortrait(c, 2, true);
 
-      let title = "Round Draw";
-      let detail = `Character was ${c.name} (${c.movie}). No point awarded.`;
+      const myScoreVal = scoreGuess(state.myGuess, c);
+      const oppScoreVal = scoreGuess(state.oppGuess, c);
 
-      if (state.myCorrect && !state.oppCorrect) {
+      // Penalty for unblurring slightly (still rewards hitting exact)
+      const myExact = myScoreVal === 100;
+      const oppExact = oppScoreVal === 100;
+      const myClose = myScoreVal >= 60;
+      const oppClose = oppScoreVal >= 60;
+
+      let title = "", detail = `Answer: ${c.name} (${c.universe}) • You: "${state.myGuess}" • ${state.oppName}: "${state.oppGuess}"`;
+
+      if (myExact && oppExact) {
+        state.myScore += 2; state.oppScore += 2;
+        title = "Both ON POINT! (+2 each)";
+      } else if (myExact) {
+        state.myScore += 2;
+        title = `${state.myName} is ON POINT! (+2 pts)`;
+      } else if (oppExact) {
+        state.oppScore += 2;
+        title = `${state.oppName} is ON POINT! (+2 pts)`;
+      } else if (myClose && !oppClose) {
         state.myScore += 1;
-        title = `${state.myName} wins the point!`;
-        detail = `${c.name} (${c.movie}) — solved in ${state.myCorrect.hintsUsed} hint(s).`;
-      } else if (state.oppCorrect && !state.myCorrect) {
+        title = `${state.myName} got closer! (+1 pt)`;
+      } else if (oppClose && !myClose) {
         state.oppScore += 1;
-        title = `${state.oppName} wins the point!`;
-        detail = `${c.name} (${c.movie}) — solved in ${state.oppCorrect.hintsUsed} hint(s).`;
-      } else if (state.myCorrect && state.oppCorrect) {
-        if (state.myCorrect.hintsUsed < state.oppCorrect.hintsUsed) {
-          state.myScore += 1;
-          title = `${state.myName} wins with fewer hints!`;
-          detail = `${state.myCorrect.hintsUsed} hint(s) vs ${state.oppName}'s ${state.oppCorrect.hintsUsed} hint(s).`;
-        } else if (state.oppCorrect.hintsUsed < state.myCorrect.hintsUsed) {
-          state.oppScore += 1;
-          title = `${state.oppName} wins with fewer hints!`;
-          detail = `${state.oppCorrect.hintsUsed} hint(s) vs ${state.myName}'s ${state.myCorrect.hintsUsed} hint(s).`;
-        } else if (state.myCorrect.elapsedMs < state.oppCorrect.elapsedMs) {
-          state.myScore += 1;
-          title = `${state.myName} wins the tie-breaker!`;
-          detail = `Both used ${state.myCorrect.hintsUsed} hint(s); ${state.myName} answered faster.`;
-        } else if (state.oppCorrect.elapsedMs < state.myCorrect.elapsedMs) {
-          state.oppScore += 1;
-          title = `${state.oppName} wins the tie-breaker!`;
-          detail = `Both used ${state.oppCorrect.hintsUsed} hint(s); ${state.oppName} answered faster.`;
-        } else {
-          detail = `Exact tie on hints (${state.myCorrect.hintsUsed}) and speed!`;
-        }
+        title = `${state.oppName} got closer! (+1 pt)`;
+      } else {
+        title = "Both missed — 0 pts";
       }
 
-      state.matchOver = state.myScore >= TARGET_SCORE || state.oppScore >= TARGET_SCORE;
+      if (state.round >= TOTAL_ROUNDS) {
+        state.matchOver = true;
+        if (state.myScore > state.oppScore) title = `Match Over — ${state.myName} Wins! (${state.myScore}-${state.oppScore})`;
+        else if (state.oppScore > state.myScore) title = `Match Over — ${state.oppName} Wins! (${state.oppScore}-${state.myScore})`;
+        else title = `Match Over — Tie! (${state.myScore}-${state.oppScore})`;
+      }
 
-      $("guessInput").disabled = true;
-      $("guessBtn").disabled = true;
-      $("nextHintBtn").disabled = true;
-      $("giveUpBtn").disabled = true;
-      $("revealTitle").textContent = state.matchOver
-        ? (state.myScore >= TARGET_SCORE ? `Match Winner: ${state.myName}!` : `Match Winner: ${state.oppName}!`)
-        : title;
-      $("revealDetail").textContent = detail;
-      $("revealBox").classList.remove("hidden");
+      $("resultTitle").textContent = title;
+      $("resultDetail").textContent = detail;
+      $("resultBox").classList.remove("hidden");
+      $("statusMsg").textContent = "";
+      $("unblurBtn").disabled = true;
 
       if (state.role === "host") {
-        $("nextRoundBtn").classList.remove("hidden");
-        $("nextRoundBtn").textContent = state.matchOver ? "Rematch" : "Next Round";
+        $("nextBtn").classList.remove("hidden");
+        $("nextBtn").textContent = state.matchOver ? "Rematch" : "Next Round";
       }
-
-      addLog(`${title} — ${detail}`);
       render();
-    }
-
-    function handleMessage(msg) {
-      switch (msg.type) {
-        case "hello":
-          state.oppName = msg.name || "Friend";
-          state.connected = true;
-          if (state.role === "host") {
-            send({ type: "welcome", name: state.myName });
-            const idx = pickNextCharIndex();
-            const startAt = Date.now();
-            showView("game");
-            startRoundSync(1, idx, startAt);
-            send({
-              type: "roundStart",
-              round: 1,
-              charIndex: idx,
-              startAt,
-              myScore: state.oppScore,
-              oppScore: state.myScore
-            });
-          } else {
-            render();
-          }
-          break;
-
-        case "welcome":
-          state.oppName = msg.name || "Host";
-          state.connected = true;
-          render();
-          break;
-
-        case "roomFull":
-          $("homeError").textContent = "That room already has 2 players.";
-          leaveRoom(false);
-          break;
-
-        case "roundStart":
-          showView("game");
-          state.myScore = msg.myScore ?? state.myScore;
-          state.oppScore = msg.oppScore ?? state.oppScore;
-          state.matchOver = false;
-          startRoundSync(msg.round, msg.charIndex, msg.startAt);
-          break;
-
-        case "hintUpdate":
-          state.oppHints = msg.hints;
-          state.oppStatus = `Hint ${msg.hints}/${MAX_HINTS}`;
-          render();
-          break;
-
-        case "guessLock":
-          if (msg.correct) {
-            state.oppCorrect = { hintsUsed: msg.hintsUsed, elapsedMs: msg.elapsedMs };
-            state.oppStatus = `Locked (${msg.hintsUsed} hints)`;
-            addLog(`${state.oppName} locked in a CORRECT guess at hint ${msg.hintsUsed}!`);
-          } else {
-            state.oppStatus = `Missed at hint ${msg.hintsUsed}`;
-            addLog(`${state.oppName} guessed wrong at hint ${msg.hintsUsed}.`);
-          }
-          evaluateSimultaneousRound();
-          render();
-          break;
-
-        case "skipRound":
-          state.oppSkipped = true;
-          state.oppStatus = "Skipped";
-          addLog(`${state.oppName} skipped the round.`);
-          evaluateSimultaneousRound();
-          render();
-          break;
-      }
-    }
-
-    function attachConn(c) {
-      conn = c;
-      conn.on("open", () => {
-        state.connected = true;
-        send({ type: "hello", name: state.myName });
-        render();
-      });
-      conn.on("data", handleMessage);
-      conn.on("close", () => {
-        state.connected = false;
-        state.oppStatus = "Disconnected";
-        render();
-      });
-    }
-
-    function createRoom() {
-      state.myName = ($("nameInput").value || "Host").trim();
-      state.role = "host";
-      state.code = randomCode();
-      state.myScore = 0;
-      state.oppScore = 0;
-      state.usedIndices = [];
-      state.connected = false;
-      $("homeError").textContent = "";
-      $("waitCode").textContent = state.code;
-      $("waitStatus").textContent = "Creating room…";
-      showView("waiting");
-
-      peer?.destroy();
-      peer = new Peer(PEER_PREFIX + state.code);
-      peer.on("open", () => {
-        $("waitStatus").textContent = "Waiting for your friend to join…";
-      });
-      peer.on("connection", (incoming) => {
-        if (conn && conn.open) {
-          incoming.on("open", () => incoming.send({ type: "roomFull" }));
-          return;
-        }
-        attachConn(incoming);
-      });
-      peer.on("error", (err) => {
-        $("homeError").textContent = "Could not create room: " + err.type;
-        showView("home");
-      });
-    }
-
-    function joinRoom(codeOverride) {
-      const code = (codeOverride || $("codeInput").value || "").trim().toUpperCase();
-      if (code.length !== 4) {
-        $("homeError").textContent = "Enter a 4-letter room code.";
-        return;
-      }
-      state.myName = ($("nameInput").value || "Guest").trim();
-      state.role = "guest";
-      state.code = code;
-      state.myScore = 0;
-      state.oppScore = 0;
-      state.connected = false;
-      $("homeError").textContent = "";
-      $("waitCode").textContent = code;
-      $("waitStatus").textContent = "Connecting to room…";
-      showView("waiting");
-
-      peer?.destroy();
-      peer = new Peer();
-      peer.on("open", () => {
-        const c = peer.connect(PEER_PREFIX + code, { reliable: true });
-        attachConn(c);
-      });
-      peer.on("error", (err) => {
-        $("homeError").textContent = err.type === "peer-unavailable"
-          ? "Room not found. Check the code."
-          : "Connection error: " + err.type;
-        showView("home");
-      });
-    }
-
-    function leaveRoom(goHome = true) {
-      conn?.close();
-      peer?.destroy();
-      conn = null;
-      peer = null;
-      state.connected = false;
-      if (goHome) showView("home");
     }
 
     function render() {
-      $("myDot").classList.toggle("on", true);
       $("oppDot").classList.toggle("on", state.connected);
       $("myNameLabel").textContent = state.myName;
       $("oppNameLabel").textContent = state.oppName;
       $("myScore").textContent = state.myScore;
       $("oppScore").textContent = state.oppScore;
       $("roundNum").textContent = state.round;
-
-      $("myCard").classList.toggle("locked", Boolean(state.myCorrect));
-      $("oppCard").classList.toggle("locked", Boolean(state.oppCorrect));
-
-      $("myMeta").textContent = `Hint ${state.myHints}/${MAX_HINTS} • ${state.myStatus}`;
-      $("oppMeta").textContent = `Hint ${state.oppHints}/${MAX_HINTS} • ${state.oppStatus}`;
-      $("hintPill").textContent = `Your Hints: ${state.myHints} / ${MAX_HINTS}`;
-      $("oppStatusPill").textContent = `${state.oppName}: ${state.oppStatus}`;
-      $("oppStatusPill").classList.toggle("ok", Boolean(state.oppCorrect));
-
-      const charObj = CHARACTERS[state.charIndex] || CHARACTERS[0];
-      $("hintsList").innerHTML = charObj.hints
-        .slice(0, state.myHints)
-        .map((h, i) => `<div class="hint-item"><span>Hint ${i + 1}</span>${h}</div>`)
-        .join("");
-
-      $("nextHintBtn").disabled = state.roundOver || Boolean(state.myCorrect) || state.myHints >= MAX_HINTS;
+      $("blurTag").textContent = state.revealed ? "Blur: 0% (Revealed)" : `Blur: ${[95, 65, 0][state.blurLevel]}%`;
+      $("myCard").classList.toggle("locked", state.myGuess !== null);
+      $("oppCard").classList.toggle("locked", state.oppGuess !== null);
+      $("myMeta").textContent = state.myGuess !== null ? "Locked!" : "Thinking…";
+      $("oppMeta").textContent = state.oppGuess !== null ? "Locked!" : (state.connected ? "Thinking…" : "Offline");
     }
 
-    $("createRoomBtn").addEventListener("click", createRoom);
-    $("joinRoomBtn").addEventListener("click", () => joinRoom());
-    $("leaveBtn").addEventListener("click", () => leaveRoom(true));
-
-    $("copyLinkBtn").addEventListener("click", () => {
-      const url = `${location.origin}${location.pathname}?room=${state.code}`;
-      navigator.clipboard?.writeText(url);
-      $("waitStatus").textContent = "Invite link copied!";
-    });
-    $("copyCodeBtn").addEventListener("click", () => {
-      navigator.clipboard?.writeText(state.code);
-      $("waitStatus").textContent = `Code ${state.code} copied!`;
-    });
-
-    $("nextHintBtn").addEventListener("click", () => {
-      if (state.roundOver || state.myCorrect || state.myHints >= MAX_HINTS) return;
-      state.myHints += 1;
-      state.myStatus = `Hint ${state.myHints}/${MAX_HINTS}`;
-      send({ type: "hintUpdate", hints: state.myHints });
-      render();
-    });
-
-    $("guessForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (state.roundOver || state.myCorrect) return;
-
-      const raw = $("guessInput").value.trim();
-      if (!raw) return;
-
-      const c = CHARACTERS[state.charIndex];
-      const valid = [c.name, ...(c.aliases || [])].map(normalize);
-      const ok = valid.includes(normalize(raw));
-      const elapsedMs = Date.now() - state.roundStartedAt;
-
-      if (ok) {
-        state.myCorrect = { hintsUsed: state.myHints, elapsedMs };
-        state.myStatus = `Locked (${state.myHints} hints)`;
-        $("guessInput").disabled = true;
-        $("guessBtn").disabled = true;
-        $("nextHintBtn").disabled = true;
-        $("statusMsg").textContent = `Locked in ${c.name} at Hint ${state.myHints}! Waiting for ${state.oppName}…`;
-        $("statusMsg").className = "status ok";
-        send({ type: "guessLock", correct: true, hintsUsed: state.myHints, elapsedMs });
-        evaluateSimultaneousRound();
-      } else {
-        state.myStatus = `Missed at Hint ${state.myHints}`;
-        $("statusMsg").textContent = `"${raw}" isn't it — keep going or reveal another hint.`;
-        $("statusMsg").className = "status bad";
-        $("guessInput").value = "";
-        send({ type: "guessLock", correct: false, hintsUsed: state.myHints, elapsedMs });
+    function handleData(msg) {
+      if (msg.type === "hello") {
+        state.oppName = msg.name || "Friend";
+        state.connected = true;
+        if (state.role === "host") {
+          send({ type: "welcome", name: state.myName });
+          state.deck = pickDeck(TOTAL_ROUNDS);
+          showView("game");
+          startRound(1, state.deck[0], true);
+          send({ type: "round", round: 1, charIdx: state.deck[0], reset: true });
+        }
+        render();
+      } else if (msg.type === "welcome") {
+        state.oppName = msg.name || "Host";
+        state.connected = true;
+        render();
+      } else if (msg.type === "round") {
+        showView("game");
+        startRound(msg.round, msg.charIdx, msg.reset);
+      } else if (msg.type === "lock") {
+        state.oppGuess = msg.guess;
+        evaluateRound();
+        render();
       }
-      render();
-    });
+    }
 
-    $("giveUpBtn").addEventListener("click", () => {
-      if (state.roundOver || state.myCorrect) return;
-      state.mySkipped = true;
-      state.myStatus = "Skipped";
+    function attach(c) {
+      conn = c;
+      conn.on("open", () => { state.connected = true; send({ type: "hello", name: state.myName }); render(); });
+      conn.on("data", handleData);
+      conn.on("close", () => { state.connected = false; render(); });
+    }
+
+    $("createBtn").onclick = () => {
+      state.myName = ($("nameInput").value || "Host").trim();
+      state.universe = $("universeSelect").value;
+      state.role = "host";
+      state.code = randomCode();
+      $("waitCode").textContent = state.code;
+      $("waitStatus").textContent = "Waiting for your friend to join…";
+      showView("wait");
+      peer?.destroy();
+      peer = new Peer(PEER_PREFIX + state.code);
+      peer.on("connection", inc => { if (!conn || !conn.open) attach(inc); });
+      peer.on("error", err => { $("homeErr").textContent = "Error: " + err.type; showView("home"); });
+    };
+
+    $("joinBtn").onclick = () => {
+      const code = ($("codeInput").value || "").trim().toUpperCase();
+      if (code.length !== 4) { $("homeErr").textContent = "Enter a 4-letter code."; return; }
+      state.myName = ($("nameInput").value || "Guest").trim();
+      state.role = "guest";
+      state.code = code;
+      $("waitCode").textContent = code;
+      $("waitStatus").textContent = "Connecting…";
+      showView("wait");
+      peer?.destroy();
+      peer = new Peer();
+      peer.on("open", () => attach(peer.connect(PEER_PREFIX + code, { reliable: true })));
+      peer.on("error", err => {
+        $("homeErr").textContent = err.type === "peer-unavailable" ? "Room not found." : "Error: " + err.type;
+        showView("home");
+      });
+    };
+
+    $("leaveBtn").onclick = () => { conn?.close(); peer?.destroy(); conn = peer = null; showView("home"); };
+    $("copyLinkBtn").onclick = () => { navigator.clipboard?.writeText(`${location.origin}${location.pathname}?room=${state.code}`); $("waitStatus").textContent = "Invite link copied!"; };
+    $("copyCodeBtn").onclick = () => { navigator.clipboard?.writeText(state.code); $("waitStatus").textContent = `Code ${state.code} copied!`; };
+
+    $("unblurBtn").onclick = () => {
+      if (state.revealed || state.blurLevel >= 1) return;
+      state.blurLevel = 1;
+      drawPortrait(ROSTER[state.charIdx], 1, false);
+      $("extraHint").classList.remove("hidden");
+      $("unblurBtn").disabled = true;
+      render();
+    };
+
+    $("guessForm").onsubmit = (e) => {
+      e.preventDefault();
+      if (state.myGuess !== null || state.revealed) return;
+      const g = $("guessInput").value.trim();
+      if (!g) return;
+      state.myGuess = g;
       $("guessInput").disabled = true;
-      $("guessBtn").disabled = true;
-      $("nextHintBtn").disabled = true;
-      $("giveUpBtn").disabled = true;
-      $("statusMsg").textContent = `Skipped round. Waiting for ${state.oppName}…`;
-      send({ type: "skipRound" });
-      evaluateSimultaneousRound();
+      $("lockBtn").disabled = true;
+      $("lockBtn").textContent = "Locked ✓";
+      $("statusMsg").textContent = state.oppGuess === null ? `Waiting for ${state.oppName}…` : "";
+      send({ type: "lock", guess: g });
+      evaluateRound();
       render();
-    });
+    };
 
-    $("nextRoundBtn").addEventListener("click", () => {
+    $("nextBtn").onclick = () => {
       if (state.role !== "host") return;
       if (state.matchOver) {
-        state.myScore = 0;
-        state.oppScore = 0;
-        state.usedIndices = [];
-        state.round = 0;
+        state.deck = pickDeck(TOTAL_ROUNDS);
+        startRound(1, state.deck[0], true);
+        send({ type: "round", round: 1, charIdx: state.deck[0], reset: true });
+      } else {
+        const nextR = state.round + 1;
+        startRound(nextR, state.deck[nextR - 1], false);
+        send({ type: "round", round: nextR, charIdx: state.deck[nextR - 1], reset: false });
       }
-      const nextRound = state.round + 1;
-      const idx = pickNextCharIndex();
-      const startAt = Date.now();
-      startRoundSync(nextRound, idx, startAt);
-      send({
-        type: "roundStart",
-        round: nextRound,
-        charIndex: idx,
-        startAt,
-        myScore: state.oppScore,
-        oppScore: state.myScore
-      });
-    });
+    };
 
-    populateDatalist();
-    const roomParam = new URLSearchParams(location.search).get("room");
-    if (roomParam) {
-      $("codeInput").value = roomParam.toUpperCase().slice(0, 4);
-    }
+    $("charDatalist").innerHTML = ROSTER.map(c => `<option value="${c.name}"></option>`).join("");
+    const rp = new URLSearchParams(location.search).get("room");
+    if (rp) $("codeInput").value = rp.toUpperCase().slice(0, 4);
   </script>
 </body>
 </html>
