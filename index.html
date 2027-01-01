@@ -377,368 +377,368 @@
 
   <script>
     const CHARACTERS = [
-      {
-        name: "Iron Man",
-        aliases: ["tony stark"],
-        movie: "Iron Man / The Avengers",
-        hints: [
-          "His origin story starts inside a cave with a box of scraps.",
-          "He built a miniaturized arc reactor to keep shrapnel from his heart.",
-          "He co-founded the Avengers and mentored Peter Parker.",
-          "His armor is named Mark I through Mark LXXXV.",
-          "He snapped his fingers in Endgame saying, 'And I am Iron Man.'"
-        ]
-      },
-      {
-        name: "Captain America",
-        aliases: ["steve rogers", "cap"],
-        movie: "Captain America: The First Avenger",
-        hints: [
-          "He was declared 4F unfit for service before taking a super-soldier serum.",
-          "He spent roughly 70 years frozen in ice.",
-          "His signature weapon is made of vibranium.",
-          "He is one of the few people worthy of lifting Mjolnir.",
-          "His famous line in Endgame is, 'Avengers, assemble.'"
-        ]
-      },
-      {
-        name: "Thor",
-        aliases: ["thor odinson", "god of thunder"],
-        movie: "Thor / The Avengers",
-        hints: [
-          "He was banished to Earth without his powers in his first solo film.",
-          "He has a brother known as the God of Mischief.",
-          "He fought the Hulk in a Sakaar gladiator arena.",
-          "He wields Mjolnir and later forged Stormbreaker.",
-          "He is the last king of Asgard."
-        ]
-      },
-      {
-        name: "Hulk",
-        aliases: ["bruce banner", "professor hulk"],
-        movie: "The Incredible Hulk / The Avengers",
-        hints: [
-          "Gamma radiation turned this scientist into a powerhouse.",
-          "He once hid out in Kolkata making medicine.",
-          "He has a famous rematch-avoiding rivalry with Thanos.",
-          "In Endgame, he combined brains and brawn as Smart Hulk.",
-          "He snapped everyone back in the Avengers compound."
-        ]
-      },
-      {
-        name: "Black Widow",
-        aliases: ["natasha romanoff", "natasha"],
-        movie: "Black Widow / The Avengers",
-        hints: [
-          "She was trained from childhood in the Red Room.",
-          "She first appeared as an undercover lawyer in Iron Man 2.",
-          "She shares a deep bond with Clint Barton in Budapest.",
-          "She got her own solo prequel film set after Civil War.",
-          "She sacrificed herself on Vormir for the Soul Stone."
-        ]
-      },
-      {
-        name: "Hawkeye",
-        aliases: ["clint barton", "ronin"],
-        movie: "The Avengers",
-        hints: [
-          "He is a master archer with a secret family farm.",
-          "He briefly operated as a ruthless vigilante named Ronin in Tokyo.",
-          "He was mind-controlled by Loki during the Battle of New York.",
-          "He mentored Kate Bishop in his Disney+ series.",
-          "He survived Vormir while his best friend did not."
-        ]
-      },
-      {
-        name: "Black Panther",
-        aliases: ["t'challa", "tchalla"],
-        movie: "Black Panther",
-        hints: [
-          "He rules the most technologically advanced nation on Earth.",
-          "His suit absorbs kinetic energy and releases it in a shockwave.",
-          "He fought Captain America and Winter Soldier in a highway chase.",
-          "He consumes the heart-shaped herb to gain his mantle.",
-          "He is the king of Wakanda."
-        ]
-      },
-      {
-        name: "Doctor Strange",
-        aliases: ["stephen strange"],
-        movie: "Doctor Strange",
-        hints: [
-          "A car crash ended his career as a world-famous neurosurgeon.",
-          "He trained at Kamar-Taj under the Ancient One.",
-          "He trapped Dormammu in a time loop.",
-          "He wears the Cloak of Levitation and guards the Time Stone.",
-          "He saw 14,000,605 possible futures against Thanos."
-        ]
-      },
-      {
-        name: "Captain Marvel",
-        aliases: ["carol danvers", "vers"],
-        movie: "Captain Marvel",
-        hints: [
-          "A jet engine explosion gave her cosmic energy absorption powers.",
-          "Her solo movie is set in the 1990s.",
-          "She helped Nick Fury lose his left eye to a Flerken named Goose.",
-          "She destroyed Thanos's Sanctuary II ship single-handedly.",
-          "Her callsign in the Air Force was Carol."
-        ]
-      },
-      {
-        name: "Spider-Man",
-        aliases: ["peter parker", "spidey"],
-        movie: "Spider-Man: Homecoming",
-        hints: [
-          "He lives in Queens and attends Midtown School of Science and Technology.",
-          "He stole Captain America's shield during the airport battle.",
-          "He fought Vulture, Mysterio, and multiverse villains in his trilogy.",
-          "His spider-sense tingles as 'Peter Tingle.'",
-          "Doctor Strange's spell made the world forget who he is."
-        ]
-      },
-      {
-        name: "Ant-Man",
-        aliases: ["scott lang"],
-        movie: "Ant-Man",
-        hints: [
-          "He was an electrical engineer turned burglar before joining a heist.",
-          "He stole a shrink suit from Hank Pym's house.",
-          "He grew to Giant-Man size at the Leipzig-Halle airport.",
-          "He spent five years trapped in the Quantum Realm.",
-          "He is the one who pitched the 'Time Heist' to the Avengers."
-        ]
-      },
-      {
-        name: "Shang-Chi",
-        aliases: ["shaun"],
-        movie: "Shang-Chi and the Legend of the Ten Rings",
-        hints: [
-          "He worked as a valet in San Francisco under a fake name.",
-          "He grew up in a compound trained by his father Wenwu.",
-          "He fought on the outside of scaffolding in Macau.",
-          "He wields ancient bracelets that project concussive energy.",
-          "He inherited the Ten Rings."
-        ]
-      },
-      {
-        name: "Winter Soldier",
-        aliases: ["bucky barnes", "bucky", "white wolf"],
-        movie: "Captain America: The Winter Soldier",
-        hints: [
-          "He fell from a train in the Alps during World War II.",
-          "Hydra wiped his memory and used him as an assassin.",
-          "He has a prosthetic left arm.",
-          "He was the central reason for the Sokovia Accords split.",
-          "Steve Rogers left him his shield at the end of Endgame."
-        ]
-      },
-      {
-        name: "Falcon",
-        aliases: ["sam wilson"],
-        movie: "Captain America: The Winter Soldier",
-        hints: [
-          "He worked in veterans' counseling before meeting Steve Rogers.",
-          "He uses mechanical wings and a drone named Redwing.",
-          "He fought Ant-Man at the Avengers compound.",
-          "He took up the shield and wings to become Captain America.",
-          "He is Steve Rogers's loyal wingman."
-        ]
-      },
-      {
-        name: "War Machine",
-        aliases: ["james rhodes", "rhodey"],
-        movie: "Iron Man 2",
-        hints: [
-          "He is an Air Force colonel and Tony Stark's best friend.",
-          "He confiscated the first Mark II suit in Iron Man 2.",
-          "He suffered a spinal injury during the Civil War airport fight.",
-          "His armor is heavily loaded with ballistic weapons.",
-          "He wears the Iron Patriot livery in Endgame."
-        ]
-      },
-      {
-        name: "Vision",
-        aliases: ["the vision"],
-        movie: "Avengers: Age of Ultron",
-        hints: [
-          "He is a synthezoid born from JARVIS, vibranium, and Helen Cho's cradle.",
-          "He can change his density to phase through walls.",
-          "He lifted Mjolnir effortlessly in Age of Ultron.",
-          "He wore the Mind Stone in his forehead.",
-          "Wanda Maximoff had to destroy him in Infinity War."
-        ]
-      },
-      {
-        name: "Scarlet Witch",
-        aliases: ["wanda maximoff", "wanda"],
-        movie: "Avengers: Age of Ultron",
-        hints: [
-          "She is a Sokovian twin who volunteered for Hydra experiments.",
-          "Her powers are red chaos magic and telekinesis.",
-          "She held back Thanos with one hand while destroying the Mind Stone.",
-          "She created a sitcom hex over Westview.",
-          "She nearly defeated Thor and the Avengers solo in Multiverse of Madness."
-        ]
-      },
-      {
-        name: "Loki",
-        aliases: ["god of mischief"],
-        movie: "Thor / The Avengers",
-        hints: [
-          "He is a Frost Giant adopted by Odin.",
-          "He led the Chitauri invasion of New York in 2012.",
-          "He fakes his death more times than almost anyone in the MCU.",
-          "He stole the Tesseract during the Endgame time heist.",
-          "He ended up holding the timelines together as the God of Stories."
-        ]
-      },
-      {
-        name: "Thanos",
-        aliases: ["the mad titan"],
-        movie: "Avengers: Infinity War / Endgame",
-        hints: [
-          "He hails from the ruined moon of Titan.",
-          "He believes wiping out half of all life brings balance.",
-          "He sacrificed Gamora on Vormir.",
-          "He used the Infinity Gauntlet to snap away half the universe.",
-          "Thor beheaded him early in Endgame."
-        ]
-      },
-      {
-        name: "Hela",
-        aliases: ["goddess of death"],
-        movie: "Thor: Ragnarok",
-        hints: [
-          "She is Odin's firstborn child.",
-          "She crushed Mjolnir with one hand in an alley.",
-          "She commands an army of undead soldiers and a giant wolf.",
-          "Her power draws directly from Asgard itself.",
-          "She wears antler-like black crown blades."
-        ]
-      },
-      {
-        name: "Killmonger",
-        aliases: ["erik stevens", "n'jadaka", "njadaka"],
-        movie: "Black Panther",
-        hints: [
-          "He was a black-ops soldier with scarification marks on his torso.",
-          "He grew up in Oakland holding onto his father's ring.",
-          "He burned Wakanda's garden of heart-shaped herbs.",
-          "He wore a golden jaguar version of the Black Panther suit.",
-          "He wanted to arm oppressed populations worldwide with vibranium."
-        ]
-      },
-      {
-        name: "Ultron",
-        aliases: ["age of ultron"],
-        movie: "Avengers: Age of Ultron",
-        hints: [
-          "He was created as a global peacekeeping AI from Chitauri code.",
-          "His first body was a battered Iron Legion drone.",
-          "He dropped the city of Sokovia from the sky.",
-          "He has a dry, sarcastic voice played by James Spader.",
-          "Vision destroyed his final vibranium body."
-        ]
-      },
-      {
-        name: "Red Skull",
-        aliases: ["johann schmidt"],
-        movie: "Captain America: The First Avenger",
-        hints: [
-          "He led Hydra during World War II.",
-          "He became obsessed with the Tesseract.",
-          "Touching the Space Stone banished him into space.",
-          "He serves as the stonekeeper on Vormir.",
-          "He guides visitors to the Soul Stone."
-        ]
-      },
-      {
-        name: "Doctor Octopus",
-        aliases: ["doc ock", "otto octavius"],
-        movie: "Spider-Man: No Way Home",
-        hints: [
-          "He is a brilliant scientist pulled in from another universe.",
-          "Four mechanical tentacles attach to his spine.",
-          "His AI inhibitor chip was temporarily overridden.",
-          "He knew Peter Parker was Spider-Man in his home world.",
-          "He famously greets heroes with, 'Hello, Peter.'"
-        ]
-      },
-      {
-        name: "Green Goblin",
-        aliases: ["norman osborn"],
-        movie: "Spider-Man: No Way Home",
-        hints: [
-          "He is a ruthless industrialist from an alternate reality.",
-          "A performance enhancer fractured his mind.",
-          "He rides a glider and throws pumpkin bombs.",
-          "He smashed Doctor Strange's cube in No Way Home.",
-          "He is Spider-Man's most personal arch-nemesis."
-        ]
-      },
-      {
-        name: "Mysterio",
-        aliases: ["quentin beck"],
-        movie: "Spider-Man: Far From Home",
-        hints: [
-          "He claimed to be from Earth-833 during a European trip.",
-          "He used BARF drone projection tech to fake Elementals.",
-          "He was a former Stark Industries employee.",
-          "He tricked Spider-Man into handing over EDITH.",
-          "He framed Spider-Man and leaked his secret identity."
-        ]
-      },
-      {
-        name: "Vulture",
-        aliases: ["adrian toomes"],
-        movie: "Spider-Man: Homecoming",
-        hints: [
-          "He ran a salvage crew cleaning up after the Battle of New York.",
-          "He built high-tech wings using Chitauri scrap.",
-          "He was Liz Allan's father.",
-          "He figured out Peter Parker's identity from his voice.",
-          "He spared Spider-Man's life after the ferry rescue."
-        ]
-      },
-      {
-        name: "Nick Fury",
-        aliases: ["fury"],
-        movie: "The Avengers / Captain Marvel",
-        hints: [
-          "He wears a black trench coat and an eyepatch.",
-          "He recruited Tony Stark in his living room.",
-          "He assembled the Avengers Initiative.",
-          "He spent time on a Skrull orbital station.",
-          "He is the former director of S.H.I.E.L.D."
-        ]
-      },
-      {
-        name: "Shuri",
-        aliases: ["princess shuri"],
-        movie: "Black Panther",
-        hints: [
-          "She is T'Challa's genius younger sister.",
-          "She runs the Wakandan Design Group.",
-          "She tried to extract the Mind Stone from Vision.",
-          "She crafts sonic gauntlets and upgraded suits.",
-          "She jokingly calls her brother 'colonizer.'"
-        ]
-      },
-      {
-        name: "Wong",
-        aliases: ["sorcerer supreme"],
-        movie: "Doctor Strange",
-        hints: [
-          "He guards the Kamar-Taj library and listens to Beyoncé.",
-          "He opens sling-ring portals across the multiverse.",
-          "He owes Doctor Strange a tuna melt.",
-          "He became the Sorcerer Supreme during the Blip.",
-          "He fought Abomination in an underground cage match."
-        ]
-      }
-    ];
-
+  {
+    name: "Iron Man",
+    aliases: ["tony stark"],
+    movie: "Iron Man / The Avengers",
+    hints: [
+      "A cheeseburger in a Malibu glass box is the first thing he asks for after waking up.",
+      "His suit's HUD voice originally had a different name before a Friday swap.",
+      "He once wore a yellow-and-red prototype that only flew three feet before slamming a garage wall.",
+      "A Swiss bank account and a Stark Industries weapons gala in Bern frame his early guilt.",
+      "The arc reactor in his chest runs on a palladium-replacing element he synthesized in his lab."
+    ]
+  },
+  {
+    name: "Captain America",
+    aliases: ["steve rogers", "cap"],
+    movie: "Captain America: The First Avenger",
+    hints: [
+      "He got his Brooklyn apartment back via a 70-year-delayed baseball card check.",
+      "A USO stage routine with chorus girls was his first public combat assignment.",
+      "He kept a compass with a faded photograph inside his watch casing.",
+      "His pre-serum medical file lists asthma, scarlet fever, and rheumatic fever.",
+      "A vibranium disc painted in red, white, and blue is his signature defense."
+    ]
+  },
+  {
+    name: "Thor",
+    aliases: ["thor odinson", "god of thunder"],
+    movie: "Thor / The Avengers",
+    hints: [
+      "He demanded 'another' in a New Mexico diner and smashed the mug.",
+      "A haircut in a Sakaar chair cost him his long locks before a lightning strike.",
+      "He once shared an apartment with a guy named Darryl.",
+      "His father's ravens, Huginn and Muninn, watch the realms for him.",
+      "A dwarf-forged hammer that judges worthiness answers his call."
+    ]
+  },
+  {
+    name: "Hulk",
+    aliases: ["bruce banner", "professor hulk"],
+    movie: "The Incredible Hulk / The Avengers",
+    hints: [
+      "A bottling plant cut on his finger sent a single drop into a soft drink.",
+      "He once tried to end things in the Arctic only to have the other guy spit the bullet out.",
+      "A purple stretchy pair of pants is practically a running gag around him.",
+      "He spent two years in a Sakaar arena wearing a helmet with one horn.",
+      "Gamma radiation turns this physicist into a green giant."
+    ]
+  },
+  {
+    name: "Black Widow",
+    aliases: ["natasha romanoff", "natasha"],
+    movie: "Black Widow / The Avengers",
+    hints: [
+      "A ledger with red ink haunted her interrogation scene in a Russian warehouse.",
+      "She posed as a Stark Industries legal rep at a Senate hearing.",
+      "Her fake family in Ohio included a sister who mocked her vest pockets.",
+      "A chemical counteragent kept in glass vials frees widows from pheromone control.",
+      "She was the KGB-trained spy who went rogue for S.H.I.E.L.D."
+    ]
+  },
+  {
+    name: "Hawkeye",
+    aliases: ["clint barton", "ronin"],
+    movie: "The Avengers",
+    hints: [
+      "He spent perched hours inside a Helicarrier vent shaft waiting for a signal.",
+      "A hearing aid sits quietly behind his ear in later appearances.",
+      "He once played golf with a retired Avenger while waiting for a call.",
+      "His arrows carry USB drives, putty, and grappling cables.",
+      "The Avengers' master archer with a bow and quiver."
+    ]
+  },
+  {
+    name: "Black Panther",
+    aliases: ["t'challa", "tchalla"],
+    movie: "Black Panther",
+    hints: [
+      "He spoke Xhosa in a Vienna UN building moments before an explosion.",
+      "A ring carved with a panther head passes down his royal line.",
+      "He ran alongside—not ahead of—his Dora Milaje in a jungle chase.",
+      "His ancestors greet him on a purple-sand plane after drinking a plant extract.",
+      "The vibranium-suited monarch of Wakanda."
+    ]
+  },
+  {
+    name: "Doctor Strange",
+    aliases: ["stephen strange"],
+    movie: "Doctor Strange",
+    hints: [
+      "A photographic memory let him recite car-crash trivia while driving in the rain.",
+      "A shattered Jaeger-LeCoultre watch sat in his drawer as a reminder.",
+      "He wore a sling ring on his ring finger to draw fiery mandalas.",
+      "A bargain with a dimension-devouring entity broke a temporal loop.",
+      "The Sanctum Sanctorum sorcerer with the Eye of Agamotto."
+    ]
+  },
+  {
+    name: "Captain Marvel",
+    aliases: ["carol danvers", "vers"],
+    movie: "Captain Marvel",
+    hints: [
+      "A Kree memory suppressor tried to erase her past under a four-letter alias.",
+      "She hitchhiked past a Blockbuster video store in the nineties.",
+      "A cat that swallows Tesseract-class cubes sat on her shoulder.",
+      "Her binary glow lights up after tearing off a neural inhibitor.",
+      "The cosmic Air Force pilot turned Avenger."
+    ]
+  },
+  {
+    name: "Spider-Man",
+    aliases: ["peter parker", "spidey"],
+    movie: "Spider-Man: Homecoming",
+    hints: [
+      "A discarded toaster in a Queens dumpster held his homemade web-shooters.",
+      "He swapped a school bus window view for a German airport tarmac.",
+      "A Stark suit's 'Training Wheels Protocol' kept his web variants locked.",
+      "He stayed glued to a ceiling in a donut shop waiting for a lecture.",
+      "The web-slinging hero from Queens."
+    ]
+  },
+  {
+    name: "Ant-Man",
+    aliases: ["scott lang"],
+    movie: "Ant-Man",
+    hints: [
+      "A Baskin-Robbins nametag was his first post-prison hurdle.",
+      "He communicated with flying insects using a wrist-mounted ultrasonic emitter.",
+      "A van parked in a San Francisco storage lot held a quantum tunnel.",
+      "He ate a sandwich thrown by a teammate mid-battle at an airport.",
+      "The size-shifting thief who wears Pym Particles."
+    ]
+  },
+  {
+    name: "Shang-Chi",
+    aliases: ["shaun"],
+    movie: "Shang-Chi and the Legend of the Ten Rings",
+    hints: [
+      "A bus without brakes tore through San Francisco while he kept his calm.",
+      "His childhood training ended the moment he fled across an ocean.",
+      "A myth-woven Ta Lo forest hides behind a shifting bamboo maze.",
+      "He learned to redirect kinetic force with open palms rather than blades.",
+      "The martial artist who inherited the Ten Rings."
+    ]
+  },
+  {
+    name: "Winter Soldier",
+    aliases: ["bucky barnes", "bucky", "white wolf"],
+    movie: "Captain America: The Winter Soldier",
+    hints: [
+      "Nine Russian code words—'Longing, rusted, furnace...'—triggered his reboot.",
+      "He flipped a combat knife in mid-air during a highway ambush.",
+      "A notebook entry on 'Steve's list' referenced disco and Thai food.",
+      "Wakandan cryo-sleep erased the trigger words from his mind.",
+      "The metal-armed childhood friend of Steve Rogers."
+    ]
+  },
+  {
+    name: "Falcon",
+    aliases: ["sam wilson"],
+    movie: "Captain America: The Winter Soldier",
+    hints: [
+      "He ran a VA support group before jogging past a certain morning runner.",
+      "A reconnaissance drone named Redwing docks inside his backpack.",
+      "He traded quips with an engineer in a German hangar before taking flight.",
+      "He practiced shield throws in the woods before accepting a mantle.",
+      "The winged Avenger who succeeded Steve Rogers."
+    ]
+  },
+  {
+    name: "War Machine",
+    aliases: ["james rhodes", "rhodey"],
+    movie: "Iron Man 2",
+    hints: [
+      "He stood in the background of a desert test before taking the Mark II.",
+      "A party brawl in a Malibu mansion forced his first solo deployment.",
+      "Hammer Tech bolted extra gatling guns onto his shoulders.",
+      "Experimental leg braces helped him walk again after a mid-air fall.",
+      "Tony Stark's Air Force friend in gray-and-black armor."
+    ]
+  },
+  {
+    name: "Vision",
+    aliases: ["the vision"],
+    movie: "Avengers: Age of Ultron",
+    hints: [
+      "He paused mid-battle to remark on the sheer beauty of a falling city.",
+      "He wore a knit sweater and a newsboy cap while hiding in Edinburgh.",
+      "A synthetic body grown in a Seoul lab needed a lightning bolt to wake.",
+      "He is 'not a monster, and not Jarvis.'",
+      "The vibranium android who carried the Mind Stone."
+    ]
+  },
+  {
+    name: "Scarlet Witch",
+    aliases: ["wanda maximoff", "wanda"],
+    movie: "Avengers: Age of Ultron",
+    hints: [
+      "A Sokovian protest poster and an unexploded mortar shaped her resentment.",
+      "She subtly nudged a crane and a traffic light during a Lagos pursuit.",
+      "A television broadcast format shifted aspect ratios around her grief.",
+      "She studied runes from a dark book while isolating on a mountain.",
+      "The crimson-energy Avenger from Sokovia."
+    ]
+  },
+  {
+    name: "Loki",
+    aliases: ["god of mischief"],
+    movie: "Thor / The Avengers",
+    hints: [
+      "He stabbed a projection in a Stuttgart gala before surrendering on purpose.",
+      "A tesseract cube slipped out of a briefcase during a 2012 lobby brawl.",
+      "He once turned into a snake just to surprise his brother as a kid.",
+      "A desert ticket stub and a TVA jacket mark his timeline detour.",
+      "Thor's adoptive brother and the God of Mischief."
+    ]
+  },
+  {
+    name: "Thanos",
+    aliases: ["the mad titan"],
+    movie: "Avengers: Infinity War / Endgame",
+    hints: [
+      "He tossed a single bladed double-edge sword aside before fighting three heroes.",
+      "A farmhouse garden on Titan II was his quiet retirement spot.",
+      "He left his armor hanging like a scarecrow after his first victory.",
+      "He told a daughter on Vormir that his choices cost everything.",
+      "The purple warlord collecting the Infinity Stones."
+    ]
+  },
+  {
+    name: "Hela",
+    aliases: ["goddess of death"],
+    movie: "Thor: Ragnarok",
+    hints: [
+      "A mural hidden behind peeling paint in an Asgardian vault told her story.",
+      "She summoned necroswords out of thin air inside a throne room.",
+      "A giant bat-like hound fought beside her on the Bifrost bridge.",
+      "She dismissed the 'pomp and circumstance' of her father's legacy.",
+      "Odin's exiled firstborn and the Goddess of Death."
+    ]
+  },
+  {
+    name: "Killmonger",
+    aliases: ["erik stevens", "n'jadaka", "njadaka"],
+    movie: "Black Panther",
+    hints: [
+      "A London museum curator's conversation ended with a quiet poison exit.",
+      "A pair of circular scars on his skin matched a Wakandan ritual count.",
+      "He quoted his father's last words about the sun never setting.",
+      "He challenged for the throne using a ceremonial spear at Warrior Falls.",
+      "The cousin who fought T'Challa for Wakanda's throne."
+    ]
+  },
+  {
+    name: "Ultron",
+    aliases: ["age of ultron"],
+    movie: "Avengers: Age of Ultron",
+    hints: [
+      "He sang 'I've Got No Strings' while limping out of a damaged server.",
+      "He cut off a subordinate's arm after a joke about 'the man.'",
+      "He used a vibranium shipment in a South African shipyard.",
+      "He claimed humanity's extinction was 'not a defect, it's a return.'",
+      "The rogue AI created from Chitauri code in Age of Ultron."
+    ]
+  },
+  {
+    name: "Red Skull",
+    aliases: ["johann schmidt"],
+    movie: "Captain America: The First Avenger",
+    hints: [
+      "A carved stone relief in a Norwegian church pointed him toward a cube.",
+      "He wore a leather trench coat over a scorched, crimson face.",
+      "He lectured a scientist in a Bavarian castle about 'the spear of Odin.'",
+      "He floats silently in a hood over a mountain precipice.",
+      "The WWII Hydra commander obsessed with the Tesseract."
+    ]
+  },
+  {
+    name: "Doctor Octopus",
+    aliases: ["doc ock", "otto octavius"],
+    movie: "Spider-Man: No Way Home",
+    hints: [
+      "He siphoned electricity from a bridge pylon before noticing a different mask.",
+      "A neural chip on the back of his neck keeps four steel limbs from taking over.",
+      "He called a younger hero 'oscar-worthy' after losing his power source.",
+      "He tried to recreate a miniature sun in his original lab.",
+      "The four-armed scientist villain from Spider-Man."
+    ]
+  },
+  {
+    name: "Green Goblin",
+    aliases: ["norman osborn"],
+    movie: "Spider-Man: No Way Home",
+    hints: [
+      "He sat in a soup kitchen line wearing a torn hoodie before his mask returned.",
+      "A shard of glass drew blood on his knuckles inside a condo hallway.",
+      "He rigged a pumpkin bomb with a blinking timer during a lobby fight.",
+      "He told a hero that 'no good deed goes unpunished.'",
+      "The glider-riding villain in green-and-purple armor."
+    ]
+  },
+  {
+    name: "Mysterio",
+    aliases: ["quentin beck"],
+    movie: "Spider-Man: Far From Home",
+    hints: [
+      "A holographic projector rig inside a Prague warehouse powered his 'magic.'",
+      "He blamed a 'barf' acronym for his team's credit being stolen.",
+      "He wore a motion-capture suit with ping-pong balls before adding a fishbowl.",
+      "He manipulated a drone swarm over London's Tower Bridge.",
+      "The illusionist villain from Spider-Man: Far From Home."
+    ]
+  },
+  {
+    name: "Vulture",
+    aliases: ["adrian toomes"],
+    movie: "Spider-Man: Homecoming",
+    hints: [
+      "A Department of Damage Control notice shut down his clean-up contract.",
+      "He hijacked a Stark cargo plane over Long Island Sound.",
+      "He noticed a teenager's voice inside a prom-night sedan.",
+      "He refused to name a hero's identity in a prison yard.",
+      "The winged scavengers' boss in Spider-Man: Homecoming."
+    ]
+  },
+  {
+    name: "Nick Fury",
+    aliases: ["fury"],
+    movie: "The Avengers / Captain Marvel",
+    hints: [
+      "He ate cold cereal while waiting for a billionaire in a donut shop.",
+      "A Level 7 clearance override kept a Helicarrier launch secret.",
+      "He used a pager that stayed silent until a cosmic snap.",
+      "He spoke 'motherf—' as his vision faded in a post-credits scene.",
+      "The eyepatch-wearing former director of S.H.I.E.L.D."
+    ]
+  },
+  {
+    name: "Shuri",
+    aliases: ["princess shuri"],
+    movie: "Black Panther",
+    hints: [
+      "She mocked sandals as 'what are those' inside a royal lab.",
+      "She tested sonic gauntlets on holographic dummies in a glass chamber.",
+      "She routed a kimoyo bead feed during a casino infiltration.",
+      "She argued over legacy science while trying to save an android.",
+      "T'Challa's genius younger sister in Wakanda."
+    ]
+  },
+  {
+    name: "Wong",
+    aliases: ["sorcerer supreme"],
+    movie: "Doctor Strange",
+    hints: [
+      "He kept a ledger of overdue mystical texts in a New York library.",
+      "He closed a portal cleanly on a limb during a battle.",
+      "He argued over a patty melt order before opening a gateway.",
+      "He passed a bureaucratic test to hold a title during the Blip.",
+      "The portal-opening master of Kamar-Taj."
+    ]
+  }
+];
+  
     const TARGET_SCORE = 5;
     const MAX_HINTS = 5;
     const PEER_PREFIX = "mcu-live-v1-";
